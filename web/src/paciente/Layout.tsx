@@ -46,7 +46,7 @@ export default function LayoutPaciente() {
       </aside>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-30 border-b border-linha/70 bg-creme/85 backdrop-blur-xl lg:hidden">
+        <header className="sticky top-0 z-30 border-b border-linha/70 bg-creme/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl lg:hidden">
           <div className="mx-auto flex h-16 max-w-2xl items-center justify-between px-5">
             <NavLink to="/app" className="flex items-center gap-2 text-vinho-700"><HeartPulse className="size-6" /><span className="text-[17px] font-bold">CardioCuida</span></NavLink>
             <div className="flex items-center gap-1">

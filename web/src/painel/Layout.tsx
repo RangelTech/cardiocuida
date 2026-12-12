@@ -55,7 +55,7 @@ export default function LayoutPainel() {
   return (
     <div className="min-h-screen bg-papel lg:grid lg:grid-cols-[272px_1fr]">
       <aside className="sticky top-0 hidden h-screen flex-col border-r border-linha bg-creme px-3 py-5 lg:flex">{lateral}</aside>
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-linha bg-creme/90 px-4 backdrop-blur-xl lg:hidden">
+      <header className="sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between border-b border-linha bg-creme/90 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-xl lg:hidden">
         <button onClick={() => setMenu(true)} className="grid size-10 place-items-center rounded-full hover:bg-creme-escuro" aria-label="Abrir menu"><Menu className="size-5" /></button>
         <span className="flex items-center gap-2 font-semibold text-vinho-700"><HeartPulse className="size-5" />CardioCuida</span>
         <Avatar nome={usuario?.nome ?? ""} tamanho="sm" />
@@ -63,8 +63,8 @@ export default function LayoutPainel() {
       {menu && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 animate-aparecer bg-tinta/40" onClick={() => setMenu(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-[290px] animate-subir flex-col bg-creme px-3 py-5 shadow-alta">
-            <button onClick={() => setMenu(false)} className="absolute right-3 top-4 grid size-9 place-items-center rounded-full hover:bg-creme-escuro" aria-label="Fechar menu"><X className="size-5" /></button>
+          <aside className="absolute inset-y-0 left-0 flex w-[290px] animate-subir flex-col bg-creme px-3 pb-5 pt-[calc(1.25rem+env(safe-area-inset-top))] shadow-alta">
+            <button onClick={() => setMenu(false)} className="absolute right-3 top-[calc(1rem+env(safe-area-inset-top))] grid size-9 place-items-center rounded-full hover:bg-creme-escuro" aria-label="Fechar menu"><X className="size-5" /></button>
             {lateral}
           </aside>
         </div>

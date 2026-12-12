@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import "./estilo.css";
 import { ProvedorSessao, Protegido } from "./sessao";
 import { Carregando, ProvedorToast } from "./ui";
+import { prepararNativo } from "./nativo";
 import Home from "./site/Home";
 
 const OApp = lazy(() => import("./site/OApp"));
@@ -78,6 +79,8 @@ function App() {
     </Suspense>
   );
 }
+
+prepararNativo();
 
 // Depois de um deploy, uma aba aberta pode pedir um pedaço do app que não existe mais: recarrega uma vez.
 window.addEventListener("vite:preloadError", () => {

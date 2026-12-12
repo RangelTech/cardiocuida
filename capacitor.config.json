@@ -1,0 +1,26 @@
+{
+  "appId": "net.rangeltech.cardiocuida",
+  "appName": "CardioCuida",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    },
+    "CapacitorCookies": {
+      "enabled": true
+    },
+    "SplashScreen": {
+      "launchShowDuration": 2000,
+      "launchAutoHide": false,
+      "backgroundColor": "#770933",
+      "showSpinner": false
+    }
+  }
+}

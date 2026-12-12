@@ -1,6 +1,7 @@
 import { ChevronRight, Download, ExternalLink, FileText, Pill, ShieldCheck, Share2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { api, dataCurta, dataLonga, useBusca } from "../api";
+import { NATIVO, abrirArquivo } from "../nativo";
 import { Botao, Cartao, Carregando, Modal, Pilula, Selo, Vazio, useToast } from "../ui";
 
 export interface Documento {
@@ -13,6 +14,11 @@ export const TIPO_DOC: Record<string, string> = { receita: "Receita", plano_alim
 
 async function compartilhar(d: Documento, toast: (m: string, t?: "erro") => void) {
   if (!d.arquivo_id) return;
+  if (NATIVO) {
+    // No app: abre o PDF no navegador do celular, que tem o botão de compartilhar do sistema.
+    try { await abrirArquivo(`/api/arquivos/${d.arquivo_id}`); } catch { toast("Não deu para abrir o PDF agora.", "erro"); }
+    return;
+  }
   try {
     const r = await fetch(`/api/arquivos/${d.arquivo_id}`, { credentials: "same-origin" });
     const blob = await r.blob();

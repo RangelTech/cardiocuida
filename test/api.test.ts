@@ -108,6 +108,22 @@ describe("acesso", () => {
   });
 });
 
+describe("link temporário (app no celular)", () => {
+  it("abre o arquivo pelo link sem cookie, só para caminho de download e só do próprio paciente", async () => {
+    const maria = await entrar("maria@demo.cardiocuida", "Paciente2026");
+    const docs = (await (await pedir("GET", "/api/p/documentos", { cookie: maria })).json()) as { arquivo_id: string | null }[];
+    const arq = docs.find((d) => d.arquivo_id)!.arquivo_id!;
+    const r = await pedir("POST", "/api/link-temporario", { cookie: maria, corpo: { caminho: `/api/arquivos/${arq}` } });
+    expect(r.status).toBe(200);
+    const { url } = (await r.json()) as { url: string };
+    expect((await pedir("GET", url)).status).toBe(200);
+    const acesso = new URL(url, "http://x").searchParams.get("acesso");
+    expect((await pedir("GET", `/api/p/resumo?acesso=${acesso}`)).status).toBe(401);
+    expect((await pedir("POST", "/api/link-temporario", { cookie: maria, corpo: { caminho: "/api/p/resumo" } })).status).toBe(422);
+    expect((await pedir("POST", "/api/link-temporario", { corpo: { caminho: `/api/arquivos/${arq}` } })).status).toBe(401);
+  });
+});
+
 describe("pressão e alertas (regras fixas)", () => {
   it("diastólica maior que a sistólica é recusada", async () => {
     const ck = await entrar("maria@demo.cardiocuida", "Paciente2026");

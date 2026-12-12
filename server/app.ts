@@ -26,6 +26,8 @@ export interface Deps {
   producao: boolean;
 }
 
+/** Caminhos que podem ser abertos por link temporário (só leitura de arquivo). */
+export const DOWNLOAD = /^\/api\/(arquivos\/[A-Za-z0-9-]+|p\/consultas\/[A-Za-z0-9-]+\/ics|p\/exportar)$/;
 export const VERSAO_TERMOS = "2026-12-12";
 const COOKIE = "cc_sessao";
 const SESSAO_DIAS = 30;
@@ -99,7 +101,9 @@ export function criarApp(d: Deps): App {
 
   // Sessão (se houver).
   app.use("/api/*", async (c, next) => {
-    const t = getCookie(c, COOKIE) ?? c.req.header("authorization")?.replace(/^Bearer /, "");
+    // ?acesso= vale só para baixar arquivo (GET nos caminhos de download): é o link temporário que o app abre no navegador do celular.
+    const acessoUrl = c.req.method === "GET" && DOWNLOAD.test(c.req.path) ? c.req.query("acesso") : undefined;
+    const t = getCookie(c, COOKIE) ?? c.req.header("authorization")?.replace(/^Bearer /, "") ?? acessoUrl;
     if (t) {
       const s = await db.um<{ usuario_id: string; papel: Papel; nome: string; paciente_id: string | null }>(
         `SELECT u.id AS usuario_id, u.papel, u.nome, p.id AS paciente_id FROM sessao s JOIN usuario u ON u.id = s.usuario_id
@@ -163,6 +167,17 @@ export function criarApp(d: Deps): App {
     if (t) await db.q(`DELETE FROM sessao WHERE token_hash = $1`, [sha256(t)]);
     deleteCookie(c, COOKIE, { path: "/" });
     return c.json({ ok: true });
+  });
+
+  // Link temporário (2 min) para abrir PDF, .ics ou exportação fora do app (navegador do celular não tem o cookie da sessão).
+  app.post("/api/link-temporario", async (c) => {
+    const s = c.get("sessao");
+    if (!s) throw new ErroApi(401, "sem_sessao", "Entre de novo.");
+    const b = await corpo(c, z.object({ caminho: z.string().max(200) }));
+    if (!DOWNLOAD.test(b.caminho)) throw new ErroApi(422, "caminho", "Esse endereço não pode ser aberto por link.");
+    const t = token();
+    await db.q(`INSERT INTO sessao (token_hash, usuario_id, expira, ip, agente) VALUES ($1,$2, now() + interval '2 minutes', $3, 'link-temporario')`, [sha256(t), s.usuarioId, ipDe(c)]);
+    return c.json({ url: `${b.caminho}?acesso=${t}` });
   });
 
   app.get("/api/eu", async (c) => {

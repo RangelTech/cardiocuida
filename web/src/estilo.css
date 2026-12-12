@@ -81,3 +81,7 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
 }
+
+/* App (Capacitor): telas sem cabeçalho fixo (login, convite) não ficam embaixo da barra de status. */
+html.nativo body { padding-top: env(safe-area-inset-top); }
+html.nativo body:has(header.sticky) { padding-top: 0; }
