@@ -2,6 +2,9 @@
 # Roda dentro do emulador do CI: instala o APK, abre o app, liga o CDP do WebView e roda o teste.
 set -uo pipefail
 APK="$1"
+# Chrome do emulador novo: sem a tela de boas-vindas (é para onde o PDF abre).
+adb shell 'echo "_ --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line'
+adb shell am set-debug-app --persistent com.android.chrome
 adb install -r "$APK" || exit 1
 adb shell am start -n net.rangeltech.cardiocuida/.MainActivity || exit 1
 PID=""

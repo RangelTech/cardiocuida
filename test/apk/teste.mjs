@@ -6,7 +6,14 @@ import { mkdirSync, writeFileSync } from "node:fs";
 const SAIDA = process.env.SAIDA ?? "apk-prints";
 mkdirSync(SAIDA, { recursive: true });
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
-const print = (n) => writeFileSync(`${SAIDA}/${n}.png`, execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 64e6 }));
+const tirar = (n) => writeFileSync(`${SAIDA}/${n}.png`, execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 64e6 }));
+/** Espera a tela terminar de carregar e o emulador (sem GPU) terminar de desenhar antes do print. */
+async function print(n) {
+  const ini = Date.now();
+  while (Date.now() - ini < 20000 && (await avaliar("document.body.innerText.includes('Carregando')").catch(() => false))) await espera(300);
+  await espera(2500);
+  tirar(n);
+}
 const passos = [];
 const ok = (n) => { passos.push(`ok  ${n}`); console.log(`ok  ${n}`); };
 
@@ -49,14 +56,14 @@ const porTexto = (t) => `[...document.querySelectorAll("a,button")].filter((e) =
 // 1. Abre direto no login (o app pula o site institucional)
 await esperaTexto("Área do paciente");
 if (!(await avaliar("location.pathname")).startsWith("/entrar")) throw new Error("app não abriu no login");
-print("01-login"); ok("abre no login");
+await print("01-login"); ok("abre no login");
 
 // 2. Login real contra a produção, pelo HTTP nativo
 await digitar("E-mail ou celular", "maria@demo.cardiocuida");
 await digitar("Senha", "Paciente2026");
 await tocar(`document.querySelector("form button[type=submit]")`);
 await esperaTexto("Olá, Maria");
-print("02-inicio"); ok("login e início da paciente");
+await print("02-inicio"); ok("login e início da paciente");
 
 // 3. Sessão guarda no aparelho: recarrega e continua dentro
 await avaliar("location.reload()"); await espera(4000);
@@ -65,15 +72,15 @@ ok("sessão continua depois de recarregar");
 
 // 4. Abas e dados vindos da API
 await tocar(porTexto("Receitas")); await esperaTexto("Abrir PDF");
-print("03-receitas"); ok("receitas");
+await print("03-receitas"); ok("receitas");
 await tocar(porTexto("Registros")); await esperaTexto("Sua pressão");
-print("04-registros"); ok("registros com gráfico");
+await print("04-registros"); ok("registros com gráfico");
 
 // 5. PDF abre fora do app por link temporário
 await tocar(porTexto("Receitas")); await esperaTexto("Abrir PDF");
 await tocar(porTexto("Abrir PDF")); await espera(6000);
 const foco = execFileSync("adb", ["shell", "dumpsys", "activity", "activities"]).toString().match(/mResumedActivity.*|topResumedActivity.*/)?.[0] ?? "";
-print("05-pdf-no-navegador");
+tirar("05-pdf-no-navegador");
 if (/cardiocuida\/\.MainActivity/.test(foco)) throw new Error("PDF não abriu fora do app: " + foco);
 ok("PDF abre no navegador do celular");
 
