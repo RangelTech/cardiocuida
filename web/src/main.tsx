@@ -79,6 +79,12 @@ function App() {
   );
 }
 
+// Depois de um deploy, uma aba aberta pode pedir um pedaço do app que não existe mais: recarrega uma vez.
+window.addEventListener("vite:preloadError", () => {
+  if (!sessionStorage.getItem("cc-recarregou")) { sessionStorage.setItem("cc-recarregou", "1"); location.reload(); }
+});
+setTimeout(() => sessionStorage.removeItem("cc-recarregou"), 10000);
+
 createRoot(document.getElementById("raiz")!).render(
   <StrictMode>
     <BrowserRouter>

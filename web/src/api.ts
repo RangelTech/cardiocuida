@@ -15,7 +15,7 @@ async function tratar<T>(r: Response): Promise<T> {
   const tipo = r.headers.get("content-type") ?? "";
   const j = tipo.includes("json") ? await r.json() : null;
   if (!r.ok) {
-    if (r.status === 401 && !location.pathname.startsWith("/entrar") && (location.pathname.startsWith("/app") || location.pathname.startsWith("/painel"))) {
+    if (r.status === 401 && j?.erro === "sem_sessao" && !location.pathname.startsWith("/entrar") && (location.pathname.startsWith("/app") || location.pathname.startsWith("/painel"))) {
       location.href = `/entrar?volta=${encodeURIComponent(location.pathname)}`;
     }
     throw new ErroApi(r.status, j?.erro ?? "erro", j?.mensagem ?? "Não foi possível concluir. Tente de novo.");

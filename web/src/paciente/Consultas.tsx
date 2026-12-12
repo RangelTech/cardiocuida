@@ -42,7 +42,7 @@ export default function Consultas() {
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-lg font-semibold">{TIPO_CONSULTA[c.tipo] ?? c.tipo}</p>
-              <p className="capitalize text-suave">{diaSemana(c.inicio)}, {hora(c.inicio)} · {c.duracao_min} min</p>
+              <p className="first-letter:uppercase text-suave">{diaSemana(c.inicio)}, {hora(c.inicio)} · {c.duracao_min} min</p>
               <Selo className="mt-2" tom={STATUS[c.status]?.tom}>{STATUS[c.status]?.nome}</Selo>
             </div>
           </div>

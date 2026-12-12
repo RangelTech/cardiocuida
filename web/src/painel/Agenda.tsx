@@ -127,7 +127,7 @@ export default function Agenda() {
         <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-6">
           {dias.map((d) => (
             <div key={d} className={cx("min-h-[180px] rounded-cartao border p-3", d === hoje ? "border-vinho-300 bg-vinho-50/40" : "border-linha bg-creme/50")}>
-              <p className={cx("mb-3 flex items-baseline gap-1.5 px-1", d === hoje && "text-vinho-700")}><span className="text-sm font-semibold capitalize">{diaSemana(`${d}T12:00:00`).split("-")[0]}</span><span className="num text-sm text-suave">{dataCurta(d)}</span></p>
+              <p className={cx("mb-3 flex items-baseline gap-1.5 px-1", d === hoje && "text-vinho-700")}><span className="text-sm font-semibold first-letter:uppercase">{diaSemana(`${d}T12:00:00`).split("-")[0]}</span><span className="num text-sm text-suave">{dataCurta(d)}</span></p>
               <div className="space-y-2">
                 {(porDia.get(d) ?? []).map((k) => <CartaoConsulta key={k.id} k={k} compacto />)}
                 {!(porDia.get(d) ?? []).length && <p className="px-1 text-sm text-apagado">Livre</p>}
@@ -139,7 +139,7 @@ export default function Agenda() {
         <div className="space-y-5">
           {[...porDia.entries()].map(([d, l]) => (
             <section key={d}>
-              <h2 className={cx("mb-2 px-1 text-sm font-semibold capitalize", d === hoje ? "text-vinho-700" : "text-suave")}>{diaSemana(`${d}T12:00:00`)}, {dataCurta(d)}</h2>
+              <h2 className={cx("mb-2 px-1 text-sm font-semibold first-letter:uppercase", d === hoje ? "text-vinho-700" : "text-suave")}>{diaSemana(`${d}T12:00:00`)}, {dataCurta(d)}</h2>
               <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">{l.map((k) => <CartaoConsulta key={k.id} k={k} />)}</div>
             </section>
           ))}

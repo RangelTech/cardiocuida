@@ -61,9 +61,9 @@ export default function Inicio() {
           </div>
           <div className="mt-4 grid grid-cols-4 gap-2">
             {ETAPAS.map((e, i) => (
-              <div key={e}>
+              <div key={e} className="min-w-0">
                 <div className={cx("h-1.5 rounded-full", i < etapa ? "bg-vinho-600" : i === etapa ? "bg-vinho-300" : "bg-vinho-50")} />
-                <p className={cx("mt-2 text-xs", i <= etapa ? "font-semibold text-tinta" : "text-apagado")}>{e}</p>
+                <p className={cx("mt-2 truncate text-[11px] sm:text-xs", i <= etapa ? "font-semibold text-tinta" : "text-apagado", i !== etapa && "max-sm:hidden")} title={e}>{e}</p>
               </div>
             ))}
           </div>
@@ -80,7 +80,7 @@ export default function Inicio() {
             </div>
             <div className="min-w-0">
               <p className="text-sm text-white/75">Próxima consulta</p>
-              <p className="text-[17px] font-semibold capitalize">{diaSemana(r.proxima.inicio)}, {hora(r.proxima.inicio)} · {TIPO_CONSULTA[r.proxima.tipo]}</p>
+              <p className="text-[17px] font-semibold first-letter:uppercase">{diaSemana(r.proxima.inicio)}, {hora(r.proxima.inicio)} · {TIPO_CONSULTA[r.proxima.tipo]}</p>
               {r.proxima.status === "confirmada" && <p className="mt-1 flex items-center gap-1 text-sm text-white/85"><Check className="size-4" />Presença confirmada</p>}
             </div>
           </div>

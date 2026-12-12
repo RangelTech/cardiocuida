@@ -81,13 +81,16 @@ export function registrarEquipe(app: App, { db, armazem }: Deps) {
          FROM generate_series((now() AT TIME ZONE 'America/Sao_Paulo')::date - 29, (now() AT TIME ZONE 'America/Sao_Paulo')::date, interval '1 day') d ORDER BY 1`,
     );
     const semana = inicioSemana(hojeBr());
-    const adesao = await db.q(
-      `SELECT coalesce(p.plano, 'sem plano') AS plano, count(DISTINCT p.id)::int AS pacientes,
-              round(100.0 * coalesce(sum(f.min), 0) / nullif(sum(DISTINCT p.meta_aerobico_min) FILTER (WHERE p.meta_aerobico_min > 0), 0))::int AS pct
-         FROM paciente p LEFT JOIN LATERAL (SELECT sum(coalesce(ff.minutos, a.minutos, 0)) AS min FROM atividade_feita ff JOIN atividade a ON a.id = ff.atividade_id WHERE a.paciente_id = p.id AND a.tipo = 'aerobico' AND ff.dia >= $1) f ON true
-        WHERE p.ativo GROUP BY 1 ORDER BY 1`,
+    // Adesão: por paciente, minutos de aeróbico na semana ÷ meta (teto 100%); média por plano.
+    const porPac = await db.q<{ plano: string; meta: number; min: number }>(
+      `SELECT coalesce(p.plano, 'sem plano') AS plano, p.meta_aerobico_min AS meta,
+              coalesce((SELECT sum(coalesce(ff.minutos, a.minutos, 0)) FROM atividade_feita ff JOIN atividade a ON a.id = ff.atividade_id WHERE a.paciente_id = p.id AND a.tipo = 'aerobico' AND ff.dia >= $1), 0)::int AS min
+         FROM paciente p WHERE p.ativo AND p.meta_aerobico_min > 0`,
       [semana],
     );
+    const grupos = new Map<string, number[]>();
+    for (const x of porPac) grupos.set(x.plano, [...(grupos.get(x.plano) ?? []), Math.min(1, x.min / x.meta)]);
+    const adesao = [...grupos.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([plano, l]) => ({ plano, pacientes: l.length, pct: Math.round((100 * l.reduce((s, v) => s + v, 0)) / l.length) }));
     // Evolução média de peso da carteira (variação desde o primeiro registro), por semana, 26 semanas.
     const pesoCarteira = await db.q(
       `WITH base AS (SELECT paciente_id, peso, medido_em, first_value(peso) OVER (PARTITION BY paciente_id ORDER BY medido_em) AS p0 FROM registro_medida WHERE peso IS NOT NULL)
@@ -299,10 +302,10 @@ export function registrarEquipe(app: App, { db, armazem }: Deps) {
       notificar: z.boolean().default(true),
     }));
     await db.tx(async (t) => {
-      if (b.visto !== undefined) await t.q(`UPDATE exame SET visto_em = CASE WHEN $2 THEN coalesce(visto_em, now()) ELSE NULL END WHERE id = $1`, [id, b.visto]);
+      if (b.visto !== undefined) await t.q(`UPDATE exame SET visto_em = CASE WHEN $2::boolean THEN coalesce(visto_em, now()) ELSE NULL END WHERE id = $1`, [id, b.visto]);
       if (b.titulo) await t.q(`UPDATE exame SET titulo = $2 WHERE id = $1`, [id, b.titulo]);
       if (b.categoria) await t.q(`UPDATE exame SET categoria = $2 WHERE id = $1`, [id, b.categoria]);
-      if (b.comentario !== undefined) await t.q(`UPDATE exame SET comentario = $2, comentado_em = CASE WHEN $2 IS NULL THEN NULL ELSE now() END, visto_em = coalesce(visto_em, now()) WHERE id = $1`, [id, b.comentario || null]);
+      if (b.comentario !== undefined) await t.q(`UPDATE exame SET comentario = $2::text, comentado_em = CASE WHEN $2::text IS NULL THEN NULL ELSE now() END, visto_em = coalesce(visto_em, now()) WHERE id = $1`, [id, b.comentario || null]);
       if (b.resultados) {
         await t.q(`DELETE FROM exame_resultado WHERE exame_id = $1`, [id]);
         let i = 0;
@@ -372,7 +375,7 @@ export function registrarEquipe(app: App, { db, armazem }: Deps) {
   });
   app.patch("/api/e/consultas/:id", async (c) => {
     const b = await corpo(c, z.object({ status: z.enum(["agendada", "confirmada", "realizada", "cancelada", "faltou"]).optional(), inicio: z.string().datetime({ offset: true }).optional(), observacao: z.string().trim().max(300).nullable().optional() }));
-    const r = await db.q(`UPDATE consulta SET status = coalesce($2, status), inicio = coalesce($3::timestamptz, inicio), observacao = CASE WHEN $5 THEN $4 ELSE observacao END WHERE id = $1 RETURNING id`, [c.req.param("id"), b.status ?? null, b.inicio ?? null, b.observacao ?? null, b.observacao !== undefined]);
+    const r = await db.q(`UPDATE consulta SET status = coalesce($2::text, status), inicio = coalesce($3::timestamptz, inicio), observacao = CASE WHEN $5::boolean THEN $4::text ELSE observacao END WHERE id = $1 RETURNING id`, [c.req.param("id"), b.status ?? null, b.inicio ?? null, b.observacao ?? null, b.observacao !== undefined]);
     if (!r.length) throw naoEncontrado("Consulta");
     return c.json({ ok: true });
   });

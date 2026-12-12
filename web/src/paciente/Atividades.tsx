@@ -105,19 +105,19 @@ export default function Atividades() {
       {dados.atividades.length === 0 ? (
         <Vazio icone={<Footprints className="size-8" />} titulo="Sem atividades combinadas" texto="A Dra. define suas atividades na consulta." />
       ) : (
-        <Cartao className="overflow-x-auto p-5">
+        <Cartao className="p-4 sm:p-5">
           <p className="mb-4 font-semibold">Semana inteira</p>
-          <table className="w-full min-w-[480px]">
+          <table className="w-full table-fixed">
             <thead>
               <tr>
                 <th className="pb-2 text-left text-sm font-medium text-suave">Atividade</th>
-                {dias.map((d, i) => <th key={d} className={cx("w-10 pb-2 text-center text-sm font-medium", d === dados.hoje ? "text-vinho-700" : "text-suave")}>{LETRA[i]}<span className="block text-[11px] font-normal">{d.slice(8)}</span></th>)}
+                {dias.map((d, i) => <th key={d} className={cx("w-8 pb-2 text-center text-sm font-medium sm:w-10", d === dados.hoje ? "text-vinho-700" : "text-suave")}>{LETRA[i]}<span className="block text-[11px] font-normal">{d.slice(8)}</span></th>)}
               </tr>
             </thead>
             <tbody>
               {dados.atividades.map((a) => (
                 <tr key={a.id} className="border-t border-linha">
-                  <td className="py-3 pr-3"><p className="font-medium">{a.titulo}</p>{a.minutos && <p className="text-xs text-suave">{a.minutos} min</p>}</td>
+                  <td className="py-3 pr-2"><p className="break-words text-[15px] font-medium leading-snug">{a.titulo}</p>{a.minutos && <p className="text-xs text-suave">{a.minutos} min</p>}</td>
                   {dias.map((d, i) => {
                     const previsto = a.dias.includes(dowDe(i));
                     const feito = feitoSet.has(`${a.id}|${d}`);
@@ -125,7 +125,7 @@ export default function Atividades() {
                     return (
                       <td key={d} className="py-3 text-center">
                         {previsto || feito ? (
-                          <button onClick={() => alternar(a, d)} disabled={futuro} aria-label={`${a.titulo} em ${dataCurta(d)}: ${feito ? "feito" : "não feito"}`} className={cx("mx-auto grid size-8 place-items-center rounded-full border-2 transition", feito ? "border-ok bg-ok text-white" : futuro ? "border-dashed border-linha" : d < dados.hoje ? "border-atencao/40 hover:border-vinho-400" : "border-vinho-300 hover:border-vinho-500")}>
+                          <button onClick={() => alternar(a, d)} disabled={futuro} aria-label={`${a.titulo} em ${dataCurta(d)}: ${feito ? "feito" : "não feito"}`} className={cx("mx-auto grid size-7 place-items-center rounded-full border-2 transition sm:size-8", feito ? "border-ok bg-ok text-white" : futuro ? "border-dashed border-linha" : d < dados.hoje ? "border-atencao/40 hover:border-vinho-400" : "border-vinho-300 hover:border-vinho-500")}>
                             {feito && <Check className="size-4" strokeWidth={3} />}
                           </button>
                         ) : <span className="mx-auto block size-1.5 rounded-full bg-linha" />}

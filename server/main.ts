@@ -29,6 +29,11 @@ if (existsSync(web)) {
     await next();
     c.header("Cache-Control", "public, max-age=31536000, immutable");
   });
+  // HTML nunca em cache: depois de um deploy o navegador pega os arquivos novos na hora.
+  app.use("/*", async (c, next) => {
+    await next();
+    if (!c.req.path.startsWith("/assets/") && !c.req.path.startsWith("/api/") && (c.res.headers.get("content-type") ?? "").includes("text/html")) c.header("Cache-Control", "no-cache");
+  });
   app.use("/*", serveStatic({ root: web }));
   app.get("*", (c) => c.html(indice));
 }

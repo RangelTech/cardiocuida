@@ -37,7 +37,7 @@ export default function Visao() {
     <div>
       <Cabecalho
         titulo={`${saudacao()}, ${primeiro}`}
-        subtitulo={<span className="capitalize">{diaSemana(new Date())}, {new Date().toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}</span>}
+        subtitulo={<span className="inline-block first-letter:uppercase">{diaSemana(new Date())}, {new Date().toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}</span>}
         acoes={<>
           <Link to="/painel/documentos/enviar"><Botao icone={<FileUp className="size-4" />}>Enviar receita</Botao></Link>
           <Link to="/painel/pacientes?novo=1"><Botao variante="secundario" icone={<Users className="size-4" />}>Novo paciente</Botao></Link>
@@ -50,7 +50,7 @@ export default function Visao() {
           <Kpi rotulo="Consultas em 7 dias" valor={dados.consultas7.length} icone={<CalendarDays className="size-5" />} onClick={() => nav("/painel/agenda")} />
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 [&>*]:min-w-0">
           <Kpi rotulo="Pacientes ativos" valor={dados.ativos.n} detalhe={`${dados.ativos.app} usando o app`} icone={<Users className="size-5" />} onClick={() => nav("/painel/pacientes")} />
           <Kpi rotulo="PA acima da meta (7 dias)" valor={dados.foraMeta ?? 0} detalhe={`de ${dados.comMedia ?? 0} com registros`} tom={(dados.foraMeta ?? 0) > 0 ? "atencao" : "ok"} icone={<Activity className="size-5" />} onClick={() => nav("/painel/pacientes?filtro=fora")} />
           <Kpi rotulo="Alertas abertos" valor={dados.alertas?.length ?? 0} detalhe={`${dados.semRegistro ?? 0} sem registrar`} tom={dados.alertas?.some((a) => a.gravidade === "urgente") ? "perigo" : (dados.alertas?.length ?? 0) > 0 ? "atencao" : "ok"} icone={<Bell className="size-5" />} onClick={() => nav("/painel/alertas")} />
@@ -58,7 +58,7 @@ export default function Visao() {
         </div>
       )}
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1.35fr_1fr]">
+      <div className="mt-6 grid gap-6 [&>*]:min-w-0 xl:grid-cols-[1.35fr_1fr]">
         {!dados.restrito && (
           <Cartao className="p-0">
             <div className="flex items-center justify-between px-6 pb-3 pt-5">
@@ -94,7 +94,7 @@ export default function Visao() {
               {dados.consultas7.map((k) => (
                 <li key={k.id}>
                   <Link to={`/painel/pacientes/${k.paciente_id}`} className="flex items-center gap-4 px-6 py-3 hover:bg-creme/60">
-                    <div className="w-14 shrink-0 text-center"><p className="text-xs capitalize text-suave">{diaSemana(k.inicio).slice(0, 3)}</p><p className="num font-semibold">{hora(k.inicio)}</p></div>
+                    <div className="w-14 shrink-0 text-center"><p className="text-xs first-letter:uppercase text-suave">{diaSemana(k.inicio).slice(0, 3)}</p><p className="num font-semibold">{hora(k.inicio)}</p></div>
                     <div className="min-w-0 flex-1"><p className="truncate font-medium">{k.nome}</p><p className="text-sm text-suave">{TIPO_CONSULTA[k.tipo]} · {dataCurta(k.inicio)}</p></div>
                     <span className={`size-2.5 shrink-0 rounded-full ${k.status === "confirmada" ? "bg-ok" : "bg-atencao"}`} title={k.status} />
                   </Link>
@@ -107,7 +107,7 @@ export default function Visao() {
 
       {!dados.restrito && (
         <>
-          <div className="mt-6 grid gap-6 lg:grid-cols-2">
+          <div className="mt-6 grid gap-6 [&>*]:min-w-0 lg:grid-cols-2">
             <Cartao className="p-6">
               <div className="flex items-baseline justify-between"><p className="font-semibold">Envios dos pacientes</p><p className="text-sm text-suave"><span className="num font-semibold text-tinta">{envios7}</span> nos últimos 7 dias</p></div>
               <p className="mb-3 text-sm text-suave">Pressões e medidas por dia (30 dias)</p>
@@ -119,7 +119,7 @@ export default function Visao() {
               <DistribuicaoPa classes={dados.classes ?? {}} />
             </Cartao>
           </div>
-          <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+          <div className="mt-6 grid gap-6 [&>*]:min-w-0 lg:grid-cols-[1.4fr_1fr]">
             <Cartao className="p-6">
               <p className="font-semibold">Evolução média de peso</p>
               <p className="mb-3 text-sm text-suave">Variação desde o início do acompanhamento, por semana (kg)</p>

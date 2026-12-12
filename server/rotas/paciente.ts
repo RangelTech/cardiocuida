@@ -190,7 +190,7 @@ export function registrarPaciente(app: App, { db, armazem }: Deps) {
   app.post("/api/p/senha", async (c) => {
     const b = await corpo(c, z.object({ atual: z.string().max(200), nova: z.string().max(200) }));
     const u = await db.um<{ senha_hash: string }>(`SELECT senha_hash FROM usuario WHERE id = $1`, [c.get("sessao").usuarioId]);
-    if (!(await conferirSenha(b.atual, u?.senha_hash))) throw new ErroApi(401, "senha_atual", "Senha atual não confere.");
+    if (!(await conferirSenha(b.atual, u?.senha_hash))) throw new ErroApi(403, "senha_atual", "Senha atual não confere.");
     const prob = problemaSenha(b.nova);
     if (prob) throw new ErroApi(422, "senha_fraca", prob);
     await db.q(`UPDATE usuario SET senha_hash = $2 WHERE id = $1`, [c.get("sessao").usuarioId, await hashSenha(b.nova)]);
@@ -233,7 +233,7 @@ export function registrarPaciente(app: App, { db, armazem }: Deps) {
     const b = await corpo(c, z.object({ senha: z.string().max(200), confirmacao: z.literal("EXCLUIR") }));
     const s = c.get("sessao");
     const u = await db.um<{ senha_hash: string }>(`SELECT senha_hash FROM usuario WHERE id = $1`, [s.usuarioId]);
-    if (!(await conferirSenha(b.senha, u?.senha_hash))) throw new ErroApi(401, "senha", "Senha não confere.");
+    if (!(await conferirSenha(b.senha, u?.senha_hash))) throw new ErroApi(403, "senha", "Senha não confere.");
     const id = pid(c);
     const p = await paciente(db, id);
     await db.tx(async (t) => {
