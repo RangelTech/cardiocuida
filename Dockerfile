@@ -5,7 +5,7 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
-RUN pnpm typecheck && pnpm build && pnpm prune --prod
+RUN pnpm typecheck && pnpm test && pnpm build && pnpm prune --prod
 
 FROM node:24-slim
 RUN useradd --system --uid 10001 --no-create-home app && mkdir /data && chown 10001:10001 /data
