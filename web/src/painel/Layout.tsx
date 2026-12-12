@@ -1,0 +1,77 @@
+import { BarChart3, Bell, CalendarDays, FileText, FlaskConical, HeartPulse, LayoutDashboard, LogOut, Menu, Settings, Users, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
+import { useBusca } from "../api";
+import { useSessao } from "../sessao";
+import { cx } from "../ui";
+import { Avatar } from "./comum";
+
+const PAPEL: Record<string, string> = { medica: "Médica", secretaria: "Secretária", equipe: "Equipe clínica" };
+
+export default function LayoutPainel() {
+  const { usuario, sair } = useSessao();
+  const nav = useNavigate();
+  const loc = useLocation();
+  const [menu, setMenu] = useState(false);
+  const clinico = usuario?.papel !== "secretaria";
+  const { dados: alertas, recarregar } = useBusca<unknown[]>(clinico ? "/api/e/alertas" : null);
+  const { dados: exames, recarregar: recExames } = useBusca<unknown[]>(clinico ? "/api/e/exames?pendentes=1" : null);
+  useEffect(() => { setMenu(false); void recarregar(); void recExames(); }, [loc.pathname, recarregar, recExames]);
+
+  const itens = [
+    { to: "/painel", nome: "Visão geral", i: LayoutDashboard, fim: true },
+    { to: "/painel/pacientes", nome: "Pacientes", i: Users },
+    ...(clinico ? [{ to: "/painel/alertas", nome: "Alertas", i: Bell, n: alertas?.length }] : []),
+    { to: "/painel/agenda", nome: "Agenda", i: CalendarDays },
+    { to: "/painel/documentos", nome: "Receitas e documentos", i: FileText },
+    ...(clinico ? [{ to: "/painel/exames", nome: "Exames recebidos", i: FlaskConical, n: exames?.length }] : []),
+    ...(clinico ? [{ to: "/painel/relatorios", nome: "Relatórios", i: BarChart3 }] : []),
+    ...(usuario?.papel === "medica" ? [{ to: "/painel/configuracoes", nome: "Configurações", i: Settings }] : []),
+  ];
+
+  const lateral = (
+    <>
+      <div className="flex items-center gap-2.5 px-3">
+        <span className="grid size-9 place-items-center rounded-xl bg-vinho-600 text-white"><HeartPulse className="size-5" /></span>
+        <div className="leading-tight"><p className="font-semibold">CardioCuida</p><p className="text-xs text-suave">Painel da equipe</p></div>
+      </div>
+      <nav className="mt-7 space-y-0.5" aria-label="Painel">
+        {itens.map(({ to, nome, i: I, fim, n }) => (
+          <NavLink key={to} to={to} end={fim} className={({ isActive }) => cx("flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium transition", isActive ? "bg-white text-vinho-700 shadow-suave" : "text-suave hover:bg-white/60 hover:text-tinta")}>
+            <I className="size-[18px]" />
+            <span className="flex-1">{nome}</span>
+            {!!n && <span className="num grid min-w-6 place-items-center rounded-full bg-magenta px-1.5 text-xs font-bold text-white">{n}</span>}
+          </NavLink>
+        ))}
+      </nav>
+      <div className="mt-auto flex items-center gap-3 rounded-2xl bg-white/70 p-3">
+        <Avatar nome={usuario?.nome ?? ""} tamanho="sm" />
+        <div className="min-w-0 flex-1 leading-tight"><p className="truncate text-sm font-semibold">{usuario?.nome}</p><p className="text-xs text-suave">{PAPEL[usuario?.papel ?? ""]}</p></div>
+        <button onClick={async () => { await sair(); nav("/entrar"); }} className="grid size-9 place-items-center rounded-full text-suave hover:bg-creme-escuro hover:text-tinta" aria-label="Sair" title="Sair"><LogOut className="size-4" /></button>
+      </div>
+    </>
+  );
+
+  return (
+    <div className="min-h-screen bg-papel lg:grid lg:grid-cols-[272px_1fr]">
+      <aside className="sticky top-0 hidden h-screen flex-col border-r border-linha bg-creme px-3 py-5 lg:flex">{lateral}</aside>
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-linha bg-creme/90 px-4 backdrop-blur-xl lg:hidden">
+        <button onClick={() => setMenu(true)} className="grid size-10 place-items-center rounded-full hover:bg-creme-escuro" aria-label="Abrir menu"><Menu className="size-5" /></button>
+        <span className="flex items-center gap-2 font-semibold text-vinho-700"><HeartPulse className="size-5" />CardioCuida</span>
+        <Avatar nome={usuario?.nome ?? ""} tamanho="sm" />
+      </header>
+      {menu && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="absolute inset-0 animate-aparecer bg-tinta/40" onClick={() => setMenu(false)} />
+          <aside className="absolute inset-y-0 left-0 flex w-[290px] animate-subir flex-col bg-creme px-3 py-5 shadow-alta">
+            <button onClick={() => setMenu(false)} className="absolute right-3 top-4 grid size-9 place-items-center rounded-full hover:bg-creme-escuro" aria-label="Fechar menu"><X className="size-5" /></button>
+            {lateral}
+          </aside>
+        </div>
+      )}
+      <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+        <div className="mx-auto max-w-[1240px]"><Outlet /></div>
+      </main>
+    </div>
+  );
+}

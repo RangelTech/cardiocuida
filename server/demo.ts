@@ -146,7 +146,11 @@ export async function semearDemo(db: Db, armazem: Armazem): Promise<void> {
       pas.push([uuid(), pid, 162, 98, 84, "manha", null, emBr(ontem, 8, 2)], [uuid(), pid, 158, 96, 82, "manha", null, emBr(ontem, 8, 5)]);
     }
     if (pf.casoEspecial === "ganho") {
-      for (let k = 9; k >= 0; k -= 3) med.push([uuid(), pid, Math.round((pf.peso0 + 0.4 + (9 - k) * 0.24) * 10) / 10, null, emBr(somarDias(hoje, -k), 7, 30)]);
+      // Tira as pesagens normais dos últimos 12 dias e põe uma subida de ~2,7 kg em 9 dias.
+      const corte = emBr(somarDias(hoje, -12), 0, 0).getTime();
+      for (let i = med.length - 1; i >= 0; i--) if (med[i]![1] === pid && (med[i]![4] as Date).getTime() > corte) med.splice(i, 1);
+      const base = (med.filter((x) => x[1] === pid && x[2] != null).at(-1)?.[2] as number | undefined) ?? pf.peso0;
+      for (let k = 9; k >= 0; k -= 3) med.push([uuid(), pid, Math.round((base + 0.3 + (9 - k) * 0.3) * 10) / 10, k === 0 ? Math.round(pf.cint0 + 1) : null, k === 0 ? new Date(Math.min(emBr(hoje, 7, 30).getTime(), agora - 2 * 3600e3)) : emBr(somarDias(hoje, -k), 7, 30)]);
     }
     if (pf.casoEspecial === "urgente") {
       pas.push([uuid(), pid, 184, 112, 96, "sintoma", "Dor de cabeça forte e visão embaçada", new Date(agora - 5 * 3600e3)]);

@@ -126,7 +126,7 @@ export function criarApp(d: Deps): App {
   app.get("/api/publico/config", async (c) => {
     const cfg = await lerConfig(db);
     const { limiares: _l, ...pub } = cfg;
-    return c.json(pub);
+    return c.json({ ...pub, demo: process.env.CARDIO_DEMO !== "0" });
   });
 
   app.post("/api/entrar", async (c) => {

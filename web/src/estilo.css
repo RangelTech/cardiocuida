@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+/* Identidade da Dra. Claudinelli (tirada do site dela): bordô + creme, Playfair Display + Inter.
+   Bordô é MARCA, nunca indica valor ruim. Estado de saúde usa sálvia / âmbar / vermelho, sempre com texto. */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
+
+  --color-vinho-50: #fbf1f4;
+  --color-vinho-100: #f5dde5;
+  --color-vinho-200: #e9b6c7;
+  --color-vinho-300: #d4829f;
+  --color-vinho-400: #b54a72;
+  --color-vinho-500: #96204f;
+  --color-vinho-600: #770933;
+  --color-vinho-700: #63072b;
+  --color-vinho-800: #550625;
+  --color-vinho-900: #3a0419;
+  --color-magenta: #ed1266;
+
+  --color-creme: #f8f5ec;
+  --color-creme-escuro: #efe9da;
+  --color-papel: #fdfbf6;
+  --color-linha: #e6dfcf;
+  --color-tinta: #2b1a20;
+  --color-suave: #76616a;
+  --color-apagado: #a5949a;
+
+  --color-ok: #3e7c59;
+  --color-ok-fundo: #e7f1ea;
+  --color-atencao: #a8650f;
+  --color-atencao-fundo: #fbefdc;
+  --color-perigo: #b42318;
+  --color-perigo-fundo: #fde8e5;
+
+  --radius-campo: 12px;
+  --radius-cartao: 20px;
+  --radius-modal: 24px;
+
+  --shadow-suave: 0 1px 2px rgb(43 26 32 / 0.04), 0 4px 16px -4px rgb(43 26 32 / 0.06);
+  --shadow-alta: 0 2px 4px rgb(43 26 32 / 0.04), 0 16px 40px -12px rgb(43 26 32 / 0.18);
+
+  --animate-subir: subir 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-aparecer: aparecer 240ms ease-out both;
+
+  @keyframes subir {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes aparecer {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    @apply bg-creme font-sans text-tinta antialiased;
+    font-size: 16px;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 2px solid var(--color-vinho-500); outline-offset: 2px; border-radius: 8px; }
+  ::selection { background: var(--color-vinho-100); color: var(--color-vinho-800); }
+  input, select, textarea, button { font: inherit; }
+}
+
+@utility num { font-variant-numeric: tabular-nums; }
+@utility titulo-serif { font-family: var(--font-serif); letter-spacing: -0.01em; }
+@utility seguro-baixo { padding-bottom: max(env(safe-area-inset-bottom), 8px); }
+
+/* Impressão dos relatórios: só o conteúdo, sem menus. */
+@media print {
+  .nao-imprimir { display: none !important; }
+  body { background: white; }
+  .cartao-impressao { box-shadow: none !important; border: 1px solid #ddd !important; break-inside: avoid; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+}
