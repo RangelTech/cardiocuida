@@ -87,14 +87,23 @@ export default function Agenda() {
 
   const CartaoConsulta = ({ k, compacto }: { k: ConsultaE; compacto?: boolean }) => (
     <div className={cx("rounded-2xl border bg-white p-3 transition hover:shadow-suave", k.status === "cancelada" ? "border-linha opacity-60" : k.status === "confirmada" ? "border-ok/30" : "border-linha")}>
-      <div className="flex items-start justify-between gap-2">
+      {compacto ? (
         <div className="min-w-0">
-          <p className="num text-sm font-semibold text-vinho-700">{hora(k.inicio)} <span className="font-normal text-suave">· {k.duracao_min} min</span></p>
-          <Link to={`/painel/pacientes/${k.paciente_id}`} className="block truncate font-semibold hover:underline">{k.nome}</Link>
+          <p className="num whitespace-nowrap text-sm font-semibold text-vinho-700">{hora(k.inicio)} <span className="font-normal text-suave">· {k.duracao_min} min</span></p>
+          <Link to={`/painel/pacientes/${k.paciente_id}`} className="mt-0.5 block font-semibold leading-snug hover:underline" title={k.nome}>{k.nome.split(" ").slice(0, 2).join(" ")}</Link>
           <p className="text-xs text-suave">{TIPO_CONSULTA[k.tipo]}</p>
+          <div className="mt-1.5"><Selo tom={STATUS_E[k.status]?.tom}>{STATUS_E[k.status]?.nome}</Selo></div>
         </div>
-        <Selo tom={STATUS_E[k.status]?.tom}>{STATUS_E[k.status]?.nome}</Selo>
-      </div>
+      ) : (
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="num text-sm font-semibold text-vinho-700">{hora(k.inicio)} <span className="font-normal text-suave">· {k.duracao_min} min</span></p>
+            <Link to={`/painel/pacientes/${k.paciente_id}`} className="block truncate font-semibold hover:underline">{k.nome}</Link>
+            <p className="text-xs text-suave">{TIPO_CONSULTA[k.tipo]}</p>
+          </div>
+          <Selo tom={STATUS_E[k.status]?.tom}>{STATUS_E[k.status]?.nome}</Selo>
+        </div>
+      )}
       {!compacto && k.observacao && <p className="mt-2 text-sm text-suave">{k.observacao}</p>}
       {["agendada", "confirmada"].includes(k.status) && (
         <div className="mt-2.5 flex flex-wrap gap-1">
