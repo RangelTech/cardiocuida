@@ -107,6 +107,13 @@ export const FAQ = {
   ],
 };
 
+/** Consultório (endereço público: Doctoralia e CNES). */
+export const CONSULTORIO = {
+  endereco: "Av. Dep. Jamel Cecílio, 2929",
+  bairro: "Jardim Goiás, Goiânia - GO, 74810-100",
+  mapa: "https://www.google.com/maps/search/?api=1&query=Av.+Dep.+Jamel+Cec%C3%ADlio%2C+2929+-+Jardim+Goi%C3%A1s%2C+Goi%C3%A2nia+-+GO%2C+74810-100",
+};
+
 export const RODAPE = {
   nome: "Dra. Claudinelli Aguilar",
   especialidade: "Cardiologia | Nutrologia",

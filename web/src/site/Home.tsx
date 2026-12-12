@@ -3,7 +3,7 @@ import { motion, useScroll, useTransform } from "motion/react";
 import { useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { cx } from "../ui";
-import { DEPOIMENTOS, DIFERENCIAIS, FAQ, HERO, METODO, PLANOS, PROBLEMAS, SOBRE, linkWhats } from "./conteudo";
+import { CONSULTORIO, DEPOIMENTOS, DIFERENCIAIS, FAQ, HERO, METODO, PLANOS, PROBLEMAS, SOBRE, linkWhats } from "./conteudo";
 import { BotaoWhats, Cabecalho, CelularApp, Rodape } from "./partes";
 
 const surgir = { initial: { opacity: 0, y: 20 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-80px" }, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const } };
@@ -324,7 +324,15 @@ function Localizacao() {
         <div className="relative z-10 p-10 sm:p-14">
           <Selo claro>Onde estamos</Selo>
           <h2 className="titulo-serif mt-4 text-[36px] font-semibold leading-tight sm:text-[48px]">Comece seu acompanhamento</h2>
-          <p className="mt-4 flex items-center gap-2 text-lg text-white/80"><MapPin className="size-5" />Goiânia - GO · atendimento particular, com hora marcada</p>
+          <a href={CONSULTORIO.mapa} target="_blank" rel="noreferrer" className="group mt-5 flex max-w-md items-start gap-3 rounded-2xl bg-white/10 p-4 transition hover:bg-white/15">
+            <MapPin className="mt-0.5 size-5 shrink-0" />
+            <span>
+              <span className="block text-lg font-semibold text-white">{CONSULTORIO.endereco}</span>
+              <span className="block text-white/75">{CONSULTORIO.bairro}</span>
+              <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-white underline-offset-4 group-hover:underline">Ver no mapa<ArrowRight className="size-4" /></span>
+            </span>
+          </a>
+          <p className="mt-4 text-white/70">Atendimento particular, com hora marcada.</p>
           <div className="mt-9 flex flex-wrap gap-3">
             <BotaoAgendar claro />
             <Link to="/o-app" className="inline-flex h-14 items-center rounded-full border border-white/25 px-7 font-semibold text-white transition hover:bg-white/10">Conhecer o app</Link>

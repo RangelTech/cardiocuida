@@ -36,13 +36,13 @@ export const PADRAO: ConfigClinica = {
   crm: "CRM 6781",
   rqe: "RQE 2511",
   cidade: "Goiânia - GO",
-  endereco: "",
+  endereco: "Av. Dep. Jamel Cecílio, 2929 - Jardim Goiás, Goiânia - GO, 74810-100",
   telefone: "",
   whatsapp: "556291334128",
   instagram: "draclaudinelliaguilar",
   site: "https://claudinelliaguilar.com.br",
   horarios: "Segunda a sexta, com hora marcada",
-  mapa_url: "https://www.google.com/maps/search/?api=1&query=Dra.+Claudinelli+Aguilar+Goi%C3%A2nia",
+  mapa_url: "https://www.google.com/maps/search/?api=1&query=Av.+Dep.+Jamel+Cec%C3%ADlio%2C+2929+-+Jardim+Goi%C3%A1s%2C+Goi%C3%A2nia+-+GO%2C+74810-100",
   limiares: { pa_pas: 140, pa_pad: 90, urg_pas: 180, urg_pad: 110, ganho_kg: 2, ganho_dias: 10, sem_registro_dias: 14 },
 };
 

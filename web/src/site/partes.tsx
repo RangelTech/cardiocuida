@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useSessao, destinoDe } from "../sessao";
 import { cx } from "../ui";
-import { RODAPE, linkWhats } from "./conteudo";
+import { CONSULTORIO, RODAPE, linkWhats } from "./conteudo";
 
 export function Marca({ claro = false, compacto = false }: { claro?: boolean; compacto?: boolean }) {
   return (
@@ -84,11 +84,12 @@ export function Rodape() {
           <Marca claro />
           <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-white/65">Emagrecimento com segurança cardiológica para mulheres 40+ no climatério e menopausa. Cardiologista com +30 anos em Goiânia.</p>
           <p className="mt-4 text-sm font-medium text-white/80">{RODAPE.especialidade} · {RODAPE.registro}</p>
-          <p className="text-sm text-white/60">{RODAPE.cidade}</p>
+          <p className="text-sm text-white/60">{CONSULTORIO.endereco} · {CONSULTORIO.bairro}</p>
         </div>
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/50">Atendimento</p>
           <ul className="mt-4 space-y-2.5 text-[15px]">
+            <li><a className="hover:text-white" href={CONSULTORIO.mapa} target="_blank" rel="noreferrer">Como chegar (mapa)</a></li>
             <li><a className="hover:text-white" href={linkWhats()} target="_blank" rel="noreferrer">WhatsApp</a></li>
             <li><a className="hover:text-white" href="https://instagram.com/draclaudinelliaguilar" target="_blank" rel="noreferrer">Instagram</a></li>
             <li><a className="hover:text-white" href="/#planos">Planos de acompanhamento</a></li>
