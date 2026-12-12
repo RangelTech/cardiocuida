@@ -17,23 +17,39 @@ async function print(n) {
 const passos = [];
 const ok = (n) => { passos.push(`ok  ${n}`); console.log(`ok  ${n}`); };
 
-let alvo;
-for (let i = 0; i < 30 && !alvo; i++) {
-  try { alvo = (await (await fetch("http://127.0.0.1:9222/json/list")).json()).find((t) => t.type === "page"); } catch {}
-  if (!alvo) await espera(1000);
-}
-if (!alvo) throw new Error("WebView do app não apareceu no CDP");
-const ws = new WebSocket(alvo.webSocketDebuggerUrl);
-await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
-let id = 0; const pend = new Map(); const erros = [];
-ws.onmessage = (m) => {
-  const d = JSON.parse(m.data);
-  if (d.id && pend.has(d.id)) { const { r, j } = pend.get(d.id); pend.delete(d.id); d.error ? j(new Error(d.error.message)) : r(d.result); }
-  if (d.method === "Runtime.exceptionThrown") erros.push(d.params.exceptionDetails.exception?.description ?? d.params.exceptionDetails.text);
-};
-const env = (method, params = {}) => new Promise((r, j) => { const n = ++id; pend.set(n, { r, j }); ws.send(JSON.stringify({ id: n, method, params })); });
+// Conecta ao WebView; se a página recarregar no meio (início do app), o socket cai: tenta de novo.
+let ws, id = 0; const pend = new Map(); const erros = [];
+const env = (method, params = {}, ms = 30000) => new Promise((r, j) => {
+  const n = ++id; const t = setTimeout(() => { pend.delete(n); j(new Error(`sem resposta: ${method}`)); }, ms);
+  pend.set(n, { r: (v) => { clearTimeout(t); r(v); }, j: (e) => { clearTimeout(t); j(e); } });
+  ws.send(JSON.stringify({ id: n, method, params }));
+});
 const avaliar = async (e) => (await env("Runtime.evaluate", { expression: e, awaitPromise: true, returnByValue: true })).result.value;
-await env("Runtime.enable");
+async function conectar() {
+  let alvo;
+  for (let i = 0; i < 30 && !alvo; i++) {
+    try { alvo = (await (await fetch("http://127.0.0.1:9222/json/list")).json()).find((t) => t.type === "page"); } catch {}
+    if (!alvo) await espera(1000);
+  }
+  if (!alvo) throw new Error("WebView do app não apareceu no CDP");
+  ws = new WebSocket(alvo.webSocketDebuggerUrl);
+  await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
+  ws.onclose = () => { for (const { j } of pend.values()) j(new Error("conexão com o WebView caiu")); pend.clear(); };
+  ws.onmessage = (m) => {
+    const d = JSON.parse(m.data);
+    if (d.id && pend.has(d.id)) { const { r, j } = pend.get(d.id); pend.delete(d.id); d.error ? j(new Error(d.error.message)) : r(d.result); }
+    if (d.method === "Runtime.exceptionThrown") erros.push(d.params.exceptionDetails.exception?.description ?? d.params.exceptionDetails.text);
+  };
+  await env("Runtime.enable", {}, 8000);
+  await avaliar("document.readyState");
+}
+for (let t = 1; ; t++) {
+  try { await conectar(); break; } catch (e) {
+    try { ws?.close(); } catch {}
+    if (t >= 5) throw e;
+    console.log(`reconectando ao WebView (${e.message})`); await espera(2000);
+  }
+}
 const texto = () => avaliar("document.body.innerText");
 async function esperaTexto(t, ms = 20000) {
   const ini = Date.now();
