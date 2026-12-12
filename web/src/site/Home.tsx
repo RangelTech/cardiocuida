@@ -74,11 +74,6 @@ function Hero() {
             <div className="grid size-11 place-items-center rounded-xl bg-vinho-600 text-white"><Award className="size-5" /></div>
             <div><p className="titulo-serif text-2xl font-semibold leading-none text-vinho-800">+30 anos</p><p className="mt-1 text-sm text-suave">de experiência</p></div>
           </motion.div>
-          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, delay: 0.65 }} className="absolute -right-3 top-20 hidden rounded-2xl border border-white/60 bg-white/85 p-4 shadow-alta backdrop-blur-md sm:block lg:-right-8">
-            <p className="flex items-center gap-1.5 text-xs font-medium text-suave"><HeartPulse className="size-3.5 text-vinho-600" />Pressão hoje, 7h40</p>
-            <p className="num mt-1 text-2xl font-bold text-tinta">124/80</p>
-            <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-ok"><Check className="size-3.5" />dentro da meta</p>
-          </motion.div>
         </div>
       </div>
     </section>

@@ -1,16 +1,10 @@
-import { Eye, EyeOff, Globe, Sparkles } from "lucide-react";
+import { Eye, EyeOff, Globe } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { api, useBusca } from "../api";
+import { api } from "../api";
 import { destinoDe, useSessao, type Usuario } from "../sessao";
 import { Aviso, Botao, Campo, IconeInstagram } from "../ui";
 import { Moldura } from "./Moldura";
-
-const DEMOS = [
-  { rotulo: "Paciente", nome: "Maria Helena", login: "maria@demo.cardiocuida", senha: "Paciente2026" },
-  { rotulo: "Médica", nome: "Dra. Claudinelli", login: "medica@demo.cardiocuida", senha: "Cardio2026" },
-  { rotulo: "Secretária", nome: "Ana Paula", login: "secretaria@demo.cardiocuida", senha: "Cardio2026" },
-];
 
 export default function Entrar() {
   const { usuario, definir } = useSessao();
@@ -21,7 +15,6 @@ export default function Entrar() {
   const [ver, setVer] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
-  const { dados: cfg } = useBusca<{ demo: boolean }>("/api/publico/config");
 
   useEffect(() => {
     if (usuario) nav(q.get("volta") ?? destinoDe(usuario), { replace: true });
@@ -57,20 +50,6 @@ export default function Entrar() {
         <Botao type="submit" tamanho="lg" className="w-full" carregando={enviando}>Entrar</Botao>
       </form>
       <p className="mt-6 text-center text-[15px] leading-relaxed text-suave">Primeiro acesso? Use o convite que a Dra. enviou para o seu e-mail ou WhatsApp.</p>
-
-      {cfg?.demo && (
-        <div className="mt-8 rounded-2xl border border-dashed border-vinho-200 bg-vinho-50/60 p-4">
-          <p className="flex items-center gap-2 text-sm font-semibold text-vinho-700"><Sparkles className="size-4" />Demonstração: entre com um clique</p>
-          <div className="mt-3 grid grid-cols-3 gap-2">
-            {DEMOS.map((d) => (
-              <button key={d.login} type="button" onClick={() => { setLogin(d.login); setSenha(d.senha); void entrar(undefined, d.login, d.senha); }} className="rounded-xl border border-linha bg-white px-2 py-2.5 text-center transition hover:border-vinho-300 hover:shadow-suave">
-                <span className="block text-[13px] font-semibold text-tinta">{d.rotulo}</span>
-                <span className="block truncate text-xs text-suave">{d.nome}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
 
       <div className="mt-10 border-t border-linha pt-6">
         <p className="text-center text-sm text-suave">Ainda não é paciente? Conheça os planos e consultas:</p>
