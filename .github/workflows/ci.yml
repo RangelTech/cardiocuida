@@ -1,0 +1,17 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Imagem (typecheck + build dentro do Dockerfile)
+        run: docker build -t cardiocuida:ci .
+      - name: Sobe e confere saúde
+        run: |
+          docker run -d --name cc -p 8787:8787 cardiocuida:ci
+          for i in $(seq 1 40); do curl -fs localhost:8787/api/saude && exit 0; sleep 2; done
+          docker logs cc; exit 1
