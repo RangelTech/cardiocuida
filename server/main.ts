@@ -24,18 +24,22 @@ const app = criarApp({ db, armazem, producao });
 
 const web = resolve(process.env.CARDIO_WEB ?? "./dist");
 if (existsSync(web)) {
-  const indice = readFileSync(join(web, "index.html"), "utf8");
+  // Lido a cada pedido (arquivo pequeno): um build novo vale sem reiniciar e nunca aponta para arquivo apagado.
+  const indice = () => readFileSync(join(web, "index.html"), "utf8");
   app.use("/assets/*", async (c, next) => {
     await next();
-    c.header("Cache-Control", "public, max-age=31536000, immutable");
+    // Só arquivo que existe vai para cache eterno; arquivo sumido é 404, nunca a página no lugar do JS.
+    if (c.res.status === 200 && !(c.res.headers.get("content-type") ?? "").includes("text/html")) c.header("Cache-Control", "public, max-age=31536000, immutable");
   });
+  app.use("/assets/*", serveStatic({ root: web }));
+  app.get("/assets/*", (c) => c.text("não encontrado", 404, { "Cache-Control": "no-store" }));
   // HTML nunca em cache: depois de um deploy o navegador pega os arquivos novos na hora.
   app.use("/*", async (c, next) => {
     await next();
     if (!c.req.path.startsWith("/assets/") && !c.req.path.startsWith("/api/") && (c.res.headers.get("content-type") ?? "").includes("text/html")) c.header("Cache-Control", "no-cache");
   });
   app.use("/*", serveStatic({ root: web }));
-  app.get("*", (c) => c.html(indice));
+  app.get("*", (c) => c.html(indice()));
 }
 
 // Rotina: pacientes sem registro há N dias (a cada 30 min).

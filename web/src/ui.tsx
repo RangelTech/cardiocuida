@@ -229,9 +229,9 @@ export function Kpi({ rotulo, valor, detalhe, tom, icone, onClick }: { rotulo: R
   const C = onClick ? "button" : "div";
   return (
     <C onClick={onClick} className={cx("cartao-impressao group flex flex-col rounded-cartao border border-linha/80 bg-papel p-5 text-left shadow-suave transition", onClick && "hover:-translate-y-0.5 hover:shadow-alta")}>
-      <div className="flex items-center justify-between text-sm text-suave">
-        <span>{rotulo}</span>
-        {icone && <span className="text-apagado transition group-hover:text-vinho-500">{icone}</span>}
+      <div className="flex items-start justify-between gap-3 text-sm text-suave">
+        <span className="leading-snug">{rotulo}</span>
+        {icone && <span className="shrink-0 text-apagado transition group-hover:text-vinho-500">{icone}</span>}
       </div>
       <div className={cx("num mt-2 text-[34px] font-semibold leading-none tracking-tight", tom === "atencao" ? "text-atencao" : tom === "perigo" ? "text-perigo" : tom === "ok" ? "text-ok" : "text-tinta")}>{valor}</div>
       {detalhe && <div className="mt-2 text-sm text-suave">{detalhe}</div>}

@@ -61,9 +61,9 @@ export default function Visao() {
       <div className="mt-6 grid gap-6 [&>*]:min-w-0 xl:grid-cols-[1.35fr_1fr]">
         {!dados.restrito && (
           <Cartao className="p-0">
-            <div className="flex items-center justify-between px-6 pb-3 pt-5">
+            <div className="flex items-center justify-between gap-4 px-6 pb-3 pt-5">
               <div><p className="font-semibold">Precisa da sua atenção</p><p className="text-sm text-suave">Regras fixas: nada é decidido automaticamente.</p></div>
-              <Link to="/painel/alertas" className="flex items-center gap-1 text-sm font-semibold text-vinho-700 hover:underline">Ver todos<ArrowRight className="size-4" /></Link>
+              <Link to="/painel/alertas" className="flex shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold text-vinho-700 hover:underline">Ver todos<ArrowRight className="size-4" /></Link>
             </div>
             {dados.alertas?.length ? (
               <ul className="divide-y divide-linha border-t border-linha">
@@ -85,9 +85,9 @@ export default function Visao() {
         )}
 
         <Cartao className="p-0">
-          <div className="flex items-center justify-between px-6 pb-3 pt-5">
+          <div className="flex items-center justify-between gap-4 px-6 pb-3 pt-5">
             <p className="font-semibold">Próximos 7 dias</p>
-            <Link to="/painel/agenda" className="flex items-center gap-1 text-sm font-semibold text-vinho-700 hover:underline">Agenda<ArrowRight className="size-4" /></Link>
+            <Link to="/painel/agenda" className="flex shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold text-vinho-700 hover:underline">Agenda<ArrowRight className="size-4" /></Link>
           </div>
           {dados.consultas7.length ? (
             <ul className="divide-y divide-linha border-t border-linha">

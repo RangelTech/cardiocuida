@@ -27,8 +27,8 @@ export function GraficoPa({ dados, metaPas, metaPad, altura = 260 }: { dados: Po
         <ReferenceArea y1={metaPad} y2={metaPas} fill="#3e7c59" fillOpacity={0.05} />
         <XAxis dataKey="t" type="number" scale="time" domain={["dataMin", "dataMax"]} tickFormatter={(t) => dataCurta(new Date(t))} {...eixo} minTickGap={36} />
         <YAxis domain={[Math.floor(min / 10) * 10, Math.ceil(max / 10) * 10]} {...eixo} width={48} />
-        <ReferenceLine y={metaPas} stroke={C.meta} strokeDasharray="5 5" label={{ value: `meta ${metaPas}`, position: "insideTopRight", fill: C.meta, fontSize: 11 }} />
-        <ReferenceLine y={metaPad} stroke={C.meta} strokeDasharray="5 5" label={{ value: `meta ${metaPad}`, position: "insideBottomRight", fill: C.meta, fontSize: 11 }} />
+        <ReferenceLine y={metaPas} stroke={C.meta} strokeDasharray="5 5" label={{ value: `meta ${metaPas}`, position: "insideTopRight", fill: C.meta, fontSize: 11, stroke: "#fdfbf6", strokeWidth: 4, paintOrder: "stroke", fontWeight: 600 }} />
+        <ReferenceLine y={metaPad} stroke={C.meta} strokeDasharray="5 5" label={{ value: `meta ${metaPad}`, position: "insideBottomRight", fill: C.meta, fontSize: 11, stroke: "#fdfbf6", strokeWidth: 4, paintOrder: "stroke", fontWeight: 600 }} />
         <Tooltip
           cursor={{ stroke: C.grade, strokeWidth: 2 }}
           content={({ active, payload }) => {
@@ -79,7 +79,7 @@ export function GraficoMedida({ dados, campo, meta, unidade, altura = 220 }: { d
         <CartesianGrid stroke={C.grade} vertical={false} />
         <XAxis dataKey="t" type="number" scale="time" domain={["dataMin", "dataMax"]} tickFormatter={(t) => dataCurta(new Date(t))} {...eixo} minTickGap={36} />
         <YAxis domain={[min, max]} {...eixo} width={48} />
-        {meta ? <ReferenceLine y={meta} stroke={C.meta} strokeDasharray="5 5" label={{ value: `meta ${meta.toLocaleString("pt-BR")} ${unidade}`, position: "insideBottomRight", fill: C.meta, fontSize: 11 }} /> : null}
+        {meta ? <ReferenceLine y={meta} stroke={C.meta} strokeDasharray="5 5" label={{ value: `meta ${meta.toLocaleString("pt-BR")} ${unidade}`, position: "insideBottomRight", fill: C.meta, fontSize: 11, stroke: "#fdfbf6", strokeWidth: 4, paintOrder: "stroke", fontWeight: 600 }} /> : null}
         <Tooltip
           cursor={{ stroke: C.grade, strokeWidth: 2 }}
           content={({ active, payload }) => {
@@ -106,7 +106,7 @@ export function BarrasSemana({ dados, meta, altura = 180 }: { dados: { semana: s
         <CartesianGrid stroke={C.grade} vertical={false} />
         <XAxis dataKey="semana" tickFormatter={(s) => dataCurta(s)} {...eixo} minTickGap={12} />
         <YAxis {...eixo} width={44} />
-        <ReferenceLine y={meta} stroke={C.meta} strokeDasharray="5 5" label={{ value: `meta ${meta} min`, position: "insideTopRight", fill: C.meta, fontSize: 11 }} />
+        <ReferenceLine y={meta} stroke={C.meta} strokeDasharray="5 5" label={{ value: `meta ${meta} min`, position: "insideTopRight", fill: C.meta, fontSize: 11, stroke: "#fdfbf6", strokeWidth: 4, paintOrder: "stroke", fontWeight: 600 }} />
         <Tooltip cursor={{ fill: "#f3ede0" }} content={({ active, payload }) => {
           const p = active && (payload?.[0]?.payload as { semana: string; minutos: number } | undefined);
           if (!p) return null;
@@ -146,7 +146,7 @@ export function LinhaSimples({ dados, altura = 200, unidade, meta, rotuloMeta = 
         <CartesianGrid stroke={C.grade} vertical={false} />
         <XAxis dataKey="x" tickFormatter={(s) => dataCurta(s)} {...eixo} minTickGap={24} />
         <YAxis {...eixo} width={48} domain={["auto", "auto"]} />
-        {meta != null && <ReferenceLine y={meta} stroke={C.meta} strokeDasharray="5 5" label={{ value: `${rotuloMeta} ${meta}`, position: "insideTopRight", fill: C.meta, fontSize: 11 }} />}
+        {meta != null && <ReferenceLine y={meta} stroke={C.meta} strokeDasharray="5 5" label={{ value: `${rotuloMeta} ${meta}`, position: "insideTopRight", fill: C.meta, fontSize: 11, stroke: "#fdfbf6", strokeWidth: 4, paintOrder: "stroke", fontWeight: 600 }} />}
         <Tooltip content={({ active, payload }) => {
           const p = active && (payload?.[0]?.payload as { x: string; y: number } | undefined);
           if (!p) return null;
