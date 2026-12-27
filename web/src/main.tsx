@@ -1,6 +1,6 @@
-import { StrictMode, Suspense, lazy } from "react";
+import { StrictMode, Suspense, lazy, useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType } from "react-router";
 import "./estilo.css";
 import { ProvedorSessao, Protegido } from "./sessao";
 import { Carregando, ProvedorToast } from "./ui";
@@ -36,9 +36,33 @@ const Agenda = lazy(() => import("./painel/Agenda"));
 const Relatorios = lazy(() => import("./painel/Relatorios"));
 const Configuracoes = lazy(() => import("./painel/Configuracoes"));
 
+// Ao trocar de página, começa do topo (sem isso, clicar num link do rodapé abria a página nova já no rodapé).
+// Com #âncora, rola até a seção assim que ela aparecer (a página pode carregar sob demanda).
+// Voltar/avançar do navegador mantém a posição.
+function RolagemDeRota() {
+  const { pathname, hash, key } = useLocation();
+  const tipo = useNavigationType();
+  useEffect(() => {
+    if (hash) {
+      let tentativas = 0;
+      let timer = 0;
+      const ir = () => {
+        const alvo = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (alvo) alvo.scrollIntoView({ block: "start" });
+        else if (tentativas++ < 40) timer = window.setTimeout(ir, 50);
+      };
+      ir();
+      return () => window.clearTimeout(timer);
+    }
+    if (tipo !== "POP") window.scrollTo(0, 0);
+  }, [pathname, hash, key, tipo]);
+  return null;
+}
+
 function App() {
   return (
     <Suspense fallback={<Carregando className="min-h-screen" />}>
+      <RolagemDeRota />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/o-app" element={<OApp />} />

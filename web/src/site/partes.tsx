@@ -46,7 +46,7 @@ export function Cabecalho() {
         <Marca />
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Seções">
           {LINKS.map((l) => (
-            <a key={l.href} href={l.href} className="rounded-full px-3.5 py-2 text-[15px] font-medium text-tinta/80 transition hover:bg-vinho-50 hover:text-vinho-700">{l.nome}</a>
+            <Link key={l.href} to={l.href} className="rounded-full px-3.5 py-2 text-[15px] font-medium text-tinta/80 transition hover:bg-vinho-50 hover:text-vinho-700">{l.nome}</Link>
           ))}
         </nav>
         <div className="hidden items-center gap-2 sm:flex">
@@ -64,7 +64,7 @@ export function Cabecalho() {
       {menu && (
         <div className="animate-subir border-t border-linha/70 px-5 pb-6 pt-3 sm:hidden">
           <nav className="flex flex-col" aria-label="Seções">
-            {LINKS.map((l) => <a key={l.href} href={l.href} onClick={() => setMenu(false)} className="border-b border-linha/60 py-3.5 text-lg font-medium">{l.nome}</a>)}
+            {LINKS.map((l) => <Link key={l.href} to={l.href} onClick={() => setMenu(false)} className="border-b border-linha/60 py-3.5 text-lg font-medium">{l.nome}</Link>)}
           </nav>
           <div className="mt-5 grid grid-cols-2 gap-3">
             <Link to="/o-app" className="flex h-12 items-center justify-center gap-2 rounded-full border border-linha bg-papel font-semibold text-vinho-700"><Smartphone className="size-4" />Baixar o app</Link>
@@ -92,7 +92,7 @@ export function Rodape() {
             <li><a className="hover:text-white" href={CONSULTORIO.mapa} target="_blank" rel="noreferrer">Como chegar (mapa)</a></li>
             <li><a className="hover:text-white" href={linkWhats()} target="_blank" rel="noreferrer">WhatsApp</a></li>
             <li><a className="hover:text-white" href="https://instagram.com/draclaudinelliaguilar" target="_blank" rel="noreferrer">Instagram</a></li>
-            <li><a className="hover:text-white" href="/#planos">Planos de acompanhamento</a></li>
+            <li><Link className="hover:text-white" to="/#planos">Planos de acompanhamento</Link></li>
             <li><Link className="hover:text-white" to="/o-app">App CardioCuida</Link></li>
           </ul>
         </div>
