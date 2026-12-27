@@ -9,6 +9,7 @@ import type { Db } from "./db.ts";
 import { conferirSenha, hashSenha, loginCanonico, problemaSenha, sha256, token, uuid } from "./seguranca.ts";
 import { registrarEquipe } from "./rotas/equipe.ts";
 import { registrarPaciente } from "./rotas/paciente.ts";
+import { enviarRedefinicao } from "./email.ts";
 
 export type Papel = "medica" | "secretaria" | "equipe" | "paciente";
 export interface Sessao {
@@ -209,12 +210,16 @@ export function criarApp(d: Deps): App {
   app.post("/api/esqueci", async (c) => {
     const b = await corpo(c, z.object({ login: z.string().trim().min(3).max(200) }));
     limitar(`esqueci:${ipDe(c)}`, 5, 15 * 60e3);
-    const u = await db.um<{ id: string }>(`SELECT id FROM usuario WHERE login = $1 AND ativo`, [loginCanonico(b.login)]);
+    const u = await db.um<{ id: string; nome: string; login: string; email: string | null }>(
+      `SELECT u.id, u.nome, u.login, p.email FROM usuario u LEFT JOIN paciente p ON p.usuario_id = u.id WHERE u.login = $1 AND u.ativo`, [loginCanonico(b.login)]);
     if (u) {
       const t = token();
       await db.q(`UPDATE usuario SET redefinir_token = $2, redefinir_expira = now() + interval '1 hour' WHERE id = $1`, [u.id, sha256(t)]);
-      // Envio por e-mail/WhatsApp entra com o SMTP da casa; na demonstração o link vai para o log do servidor.
-      console.log(`[esqueci] link de redefinição: /redefinir/${t}`);
+      // o link usa o endereço que a pessoa abriu (vale para o domínio novo sem configurar nada)
+      const origem = new URL(c.req.url).origin.replace(/^http:/, d.producao ? "https:" : "http:");
+      const para = u.login.includes("@") ? u.login : u.email;
+      if (para) await enviarRedefinicao(para, u.nome, `${origem}/redefinir/${t}`).catch((e) => console.error(`[esqueci] falha ao enviar e-mail: ${(e as Error).message}`));
+      else console.log(`[esqueci] ${u.login} sem e-mail cadastrado: a equipe precisa gerar um convite novo`);
     }
     return c.json({ ok: true, mensagem: "Se existir uma conta com esse acesso, enviamos as instruções." });
   });

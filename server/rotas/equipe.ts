@@ -8,7 +8,7 @@ import { MAX_BYTES, guardarArquivo } from "../arquivos.ts";
 import { avaliarAlertas, gravarConfig, lerConfig, type ConfigClinica } from "../clinica.ts";
 import { aerobicoSemanas, atividadesSemana, consultas, documentos, exames, hojeBr, inicioSemana, linhaDoTempo, paciente, serie } from "../dados.ts";
 import { detectarAssinatura } from "../pdf.ts";
-import { hashSenha, loginCanonico, problemaSenha, sha256, token, uuid } from "../seguranca.ts";
+import { conferirSenha, hashSenha, loginCanonico, problemaSenha, sha256, token, uuid } from "../seguranca.ts";
 import type { App, Deps, Env } from "../app.ts";
 import { ErroApi, auditar, corpo, naoEncontrado, notificar } from "../app.ts";
 
@@ -478,6 +478,19 @@ export function registrarEquipe(app: App, { db, armazem }: Deps) {
   });
 
   // ---------- Equipe (logins) ----------
+  // Qualquer pessoa da equipe troca a própria senha (o acesso inicial é criado com senha provisória).
+  app.post("/api/e/senha", async (c) => {
+    const b = await corpo(c, z.object({ atual: z.string().max(200), nova: z.string().max(200) }));
+    const id = c.get("sessao").usuarioId;
+    const u = await db.um<{ senha_hash: string }>(`SELECT senha_hash FROM usuario WHERE id = $1`, [id]);
+    if (!(await conferirSenha(b.atual, u?.senha_hash))) throw new ErroApi(403, "senha_atual", "Senha atual não confere.");
+    const prob = problemaSenha(b.nova);
+    if (prob) throw new ErroApi(422, "senha_fraca", prob);
+    await db.q(`UPDATE usuario SET senha_hash = $2 WHERE id = $1`, [id, await hashSenha(b.nova)]);
+    await auditar(db, c, "senha_trocada", "usuario", id, null);
+    return c.json({ ok: true });
+  });
+
   app.get("/api/e/equipe", async (c) => {
     soMedica(c);
     return c.json(await db.q(`SELECT id, nome, login, papel, ativo, ultimo_acesso FROM usuario WHERE papel <> 'paciente' ORDER BY nome`));

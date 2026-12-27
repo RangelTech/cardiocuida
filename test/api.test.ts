@@ -142,3 +142,27 @@ describe("pressão e alertas (regras fixas)", () => {
     expect(a!.detalhe).toContain("com sintoma");
   });
 });
+
+describe("entrega em produção: acessos da equipe", () => {
+  it("equipe-inicial.json cria quem falta, recusa senha fraca e o arquivo some", async () => {
+    const { criarEquipeInicial } = await import("../server/equipe-inicial.ts");
+    const { existsSync, writeFileSync } = await import("node:fs");
+    const dir = mkdtempSync(join(tmpdir(), "cardio-equipe-"));
+    const arq = join(dir, "equipe-inicial.json");
+    writeFileSync(arq, JSON.stringify([{ nome: "Teste Secretária", login: "Nova.Secretaria@Teste.com", papel: "secretaria", senha: "Inicial2026x" }]));
+    await criarEquipeInicial(db, dir);
+    expect(existsSync(arq)).toBe(false);
+    await entrar("nova.secretaria@teste.com", "Inicial2026x");
+    writeFileSync(arq, JSON.stringify([{ nome: "Fraca Senha", login: "fraca@teste.com", papel: "secretaria", senha: "12345678" }]));
+    await criarEquipeInicial(db, dir);
+    expect(existsSync(arq)).toBe(false);
+    expect(await db.um(`SELECT id FROM usuario WHERE login = 'fraca@teste.com'`)).toBeFalsy();
+  });
+  it("equipe troca a própria senha conferindo a atual", async () => {
+    const ck = await entrar("nova.secretaria@teste.com", "Inicial2026x");
+    expect((await pedir("POST", "/api/e/senha", { cookie: ck, corpo: { atual: "errada123", nova: "Trocada2026" } })).status).toBe(403);
+    expect((await pedir("POST", "/api/e/senha", { cookie: ck, corpo: { atual: "Inicial2026x", nova: "curta" } })).status).toBe(422);
+    expect((await pedir("POST", "/api/e/senha", { cookie: ck, corpo: { atual: "Inicial2026x", nova: "Trocada2026" } })).status).toBe(200);
+    await entrar("nova.secretaria@teste.com", "Trocada2026");
+  });
+});

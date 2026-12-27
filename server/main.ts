@@ -8,6 +8,7 @@ import { abrirArmazem } from "./arquivos.ts";
 import { avaliarAusencias, lerConfig } from "./clinica.ts";
 import { abrirBanco } from "./db.ts";
 import { semearDemo } from "./demo.ts";
+import { criarEquipeInicial } from "./equipe-inicial.ts";
 import { migrar } from "./esquema.ts";
 
 const dados = resolve(process.env.CARDIO_DADOS ?? "./.dados");
@@ -19,6 +20,7 @@ const db = await abrirBanco();
 await migrar(db);
 const armazem = abrirArmazem(dados);
 if (process.env.CARDIO_DEMO !== "0") await semearDemo(db, armazem);
+await criarEquipeInicial(db, dados);
 
 const app = criarApp({ db, armazem, producao });
 

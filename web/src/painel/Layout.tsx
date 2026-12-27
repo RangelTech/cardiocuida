@@ -1,9 +1,9 @@
-import { BarChart3, Bell, CalendarDays, FileText, FlaskConical, HeartPulse, LayoutDashboard, LogOut, Menu, Settings, Users, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { BarChart3, Bell, CalendarDays, FileText, FlaskConical, HeartPulse, KeyRound, LayoutDashboard, LogOut, Menu, Settings, Users, X } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
-import { useBusca } from "../api";
+import { api, useBusca } from "../api";
 import { useSessao } from "../sessao";
-import { cx } from "../ui";
+import { Aviso, Botao, Campo, Modal, cx, useToast } from "../ui";
 import { Avatar } from "./comum";
 
 const PAPEL: Record<string, string> = { medica: "Médica", secretaria: "Secretária", equipe: "Equipe clínica" };
@@ -13,6 +13,7 @@ export default function LayoutPainel() {
   const nav = useNavigate();
   const loc = useLocation();
   const [menu, setMenu] = useState(false);
+  const [senha, setSenha] = useState(false);
   const clinico = usuario?.papel !== "secretaria";
   const { dados: alertas, recarregar } = useBusca<unknown[]>(clinico ? "/api/e/alertas" : null);
   const { dados: exames, recarregar: recExames } = useBusca<unknown[]>(clinico ? "/api/e/exames?pendentes=1" : null);
@@ -47,6 +48,7 @@ export default function LayoutPainel() {
       <div className="mt-auto flex items-center gap-3 rounded-2xl bg-white/70 p-3">
         <Avatar nome={usuario?.nome ?? ""} tamanho="sm" />
         <div className="min-w-0 flex-1 leading-tight"><p className="truncate text-sm font-semibold">{usuario?.nome}</p><p className="text-xs text-suave">{PAPEL[usuario?.papel ?? ""]}</p></div>
+        <button onClick={() => setSenha(true)} className="grid size-9 place-items-center rounded-full text-suave hover:bg-creme-escuro hover:text-tinta" aria-label="Trocar senha" title="Trocar senha"><KeyRound className="size-4" /></button>
         <button onClick={async () => { await sair(); nav("/entrar"); }} className="grid size-9 place-items-center rounded-full text-suave hover:bg-creme-escuro hover:text-tinta" aria-label="Sair" title="Sair"><LogOut className="size-4" /></button>
       </div>
     </>
@@ -71,7 +73,37 @@ export default function LayoutPainel() {
       )}
       <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
         <div className="mx-auto max-w-[1240px]"><Outlet /></div>
+        <TrocarSenha aberto={senha} onFechar={() => setSenha(false)} />
       </main>
     </div>
+  );
+}
+
+// Troca da própria senha (médica, secretária e equipe): o acesso inicial chega com senha provisória.
+function TrocarSenha({ aberto, onFechar }: { aberto: boolean; onFechar: () => void }) {
+  const [atual, setAtual] = useState("");
+  const [nova, setNova] = useState("");
+  const [conf, setConf] = useState("");
+  const [erro, setErro] = useState<string | null>(null);
+  const [salvando, setSalvando] = useState(false);
+  const toast = useToast();
+  const fechar = () => { setAtual(""); setNova(""); setConf(""); setErro(null); onFechar(); };
+  async function enviar(e: FormEvent) {
+    e.preventDefault();
+    setErro(null);
+    if (nova !== conf) return setErro("As duas senhas novas não são iguais.");
+    setSalvando(true);
+    try { await api.post("/api/e/senha", { atual, nova }); toast("Senha alterada."); fechar(); } catch (x) { setErro((x as Error).message); } finally { setSalvando(false); }
+  }
+  return (
+    <Modal aberto={aberto} onFechar={fechar} titulo="Trocar senha">
+      <form onSubmit={enviar} className="space-y-4">
+        <Campo rotulo="Senha atual" type="password" autoComplete="current-password" value={atual} onChange={(e) => setAtual(e.target.value)} />
+        <Campo rotulo="Nova senha" type="password" autoComplete="new-password" value={nova} onChange={(e) => setNova(e.target.value)} ajuda="Pelo menos 8 caracteres, com letras e números." />
+        <Campo rotulo="Repita a nova senha" type="password" autoComplete="new-password" value={conf} onChange={(e) => setConf(e.target.value)} />
+        {erro && <Aviso tom="perigo">{erro}</Aviso>}
+        <Botao type="submit" className="w-full" carregando={salvando}>Salvar nova senha</Botao>
+      </form>
+    </Modal>
   );
 }
