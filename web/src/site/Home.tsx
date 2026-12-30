@@ -115,7 +115,7 @@ function Sobre() {
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
         <motion.div {...surgir} className="relative mx-auto w-full max-w-md">
           <div className="absolute -inset-4 -z-10 rounded-[40px] bg-[linear-gradient(135deg,var(--color-vinho-100),transparent_60%)]" />
-          <img src="/marca/sobre-2.webp" alt="Retrato da Dra. Claudinelli Aguilar" loading="lazy" className="aspect-[4/5] w-full rounded-[32px] object-cover object-top shadow-alta" />
+          <img src="/marca/sobre-2.webp" alt="Dra. Claudinelli Aguilar no consultório" loading="lazy" className="aspect-[4/5] w-full rounded-[32px] object-cover object-[center_78%] shadow-alta" />
           <div className="absolute -bottom-6 right-6 rounded-2xl bg-vinho-600 px-5 py-4 text-white shadow-alta">
             <p className="text-xs uppercase tracking-[0.14em] text-white/70">Graduada pela UFG</p>
             <p className="titulo-serif text-3xl font-semibold">1993</p>
@@ -334,7 +334,7 @@ function Localizacao() {
           </div>
         </div>
         <div className="relative hidden min-h-[360px] lg:block">
-          <img src="/marca/retrato.webp" alt="" loading="lazy" className="absolute inset-0 size-full object-cover object-[center_20%]" />
+          <img src="/marca/retrato.webp" alt="" loading="lazy" className="absolute inset-0 size-full object-cover object-[center_45%]" />
           <div className="absolute inset-0 bg-gradient-to-r from-vinho-700 via-vinho-700/30 to-transparent" />
         </div>
       </motion.div>
