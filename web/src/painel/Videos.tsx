@@ -24,37 +24,37 @@ export default function VideosPainel() {
     try {
       await api.post("/api/e/videos", { url, titulo, descricao: descricao || null });
       setUrl(""); setTitulo(""); setDescricao("");
-      toast("Vídeo publicado no site.");
+      toast("Publicado no site.");
       void recarregar();
     } catch (x) { setErro((x as Error).message); } finally { setEnviando(false); }
   }
 
   async function alternar(v: VideoE) {
-    try { await api.patch(`/api/e/videos/${v.id}`, { publicado: !v.publicado }); toast(v.publicado ? "Vídeo oculto do site." : "Vídeo de volta no site."); void recarregar(); } catch (x) { toast((x as Error).message, "erro"); }
+    try { await api.patch(`/api/e/videos/${v.id}`, { publicado: !v.publicado }); toast(v.publicado ? "Oculto do site." : "De volta no site."); void recarregar(); } catch (x) { toast((x as Error).message, "erro"); }
   }
 
   async function remover(v: VideoE) {
     if (!confirm(`Remover "${v.titulo}" do site?`)) return;
-    try { await api.del(`/api/e/videos/${v.id}`); toast("Vídeo removido."); void recarregar(); } catch (x) { toast((x as Error).message, "erro"); }
+    try { await api.del(`/api/e/videos/${v.id}`); toast("Removido do site."); void recarregar(); } catch (x) { toast((x as Error).message, "erro"); }
   }
 
   return (
     <div>
-      <Cabecalho titulo="Vídeos do site" subtitulo="Cole o link de um vídeo do Instagram ou do YouTube e ele aparece no site da Dra." acoes={<a href="/videos" target="_blank" rel="noreferrer"><Botao variante="secundario" icone={<ExternalLink className="size-4" />}>Ver no site</Botao></a>} />
+      <Cabecalho titulo="Vídeos e posts do site" subtitulo="Cole o link de um reel, vídeo ou carrossel do Instagram (ou de um vídeo do YouTube) e ele aparece no site da Dra." acoes={<a href="/videos" target="_blank" rel="noreferrer"><Botao variante="secundario" icone={<ExternalLink className="size-4" />}>Ver no site</Botao></a>} />
       <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
         <Cartao className="h-fit p-6 lg:sticky lg:top-8">
           <form onSubmit={publicar} className="space-y-4">
-            <p className="font-semibold">Publicar vídeo</p>
-            <Campo rotulo="Link do vídeo" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.instagram.com/reel/..." required ajuda="No Instagram: toque nos três pontinhos do vídeo e em Copiar link." />
+            <p className="font-semibold">Publicar no site</p>
+            <Campo rotulo="Link do Instagram ou do YouTube" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.instagram.com/reel/..." required ajuda="No Instagram: toque nos três pontinhos do reel ou do carrossel e em Copiar link." />
             <Campo rotulo="Título" value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="Ex.: Pressão alta na menopausa" required maxLength={120} />
-            <Area rotulo="Descrição (opcional)" value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Uma ou duas frases sobre o vídeo" maxLength={400} />
+            <Area rotulo="Descrição (opcional)" value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Uma ou duas frases sobre o conteúdo" maxLength={400} />
             {erro && <Aviso tom="perigo">{erro}</Aviso>}
             <Botao type="submit" carregando={enviando} className="w-full">Publicar no site</Botao>
           </form>
         </Cartao>
         <div>
           {!dados ? <Carregando /> : dados.length === 0 ? (
-            <Cartao className="p-6"><Vazio icone={<Clapperboard className="size-8" />} titulo="Nenhum vídeo ainda" texto="O primeiro vídeo publicado já aparece no site." /></Cartao>
+            <Cartao className="p-6"><Vazio icone={<Clapperboard className="size-8" />} titulo="Nada publicado ainda" texto="O primeiro link publicado já aparece no site." /></Cartao>
           ) : (
             <div className="grid items-start gap-5 sm:grid-cols-2">
               {dados.map((v) => (

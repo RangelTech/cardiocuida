@@ -34,6 +34,8 @@ beforeAll(async () => {
 describe("link de vídeo", () => {
   it("reconhece Instagram (post, reel, com usuário e parâmetros)", () => {
     expect(lerLinkVideo("https://www.instagram.com/reel/DGx1aB2cD3e/?igsh=abc")).toEqual({ plataforma: "instagram", codigo: "DGx1aB2cD3e", url: "https://www.instagram.com/p/DGx1aB2cD3e/" });
+    // carrossel: o link copiado do Instagram vem como /p/ com img_index
+    expect(lerLinkVideo("https://www.instagram.com/p/DYxr1sKn0dh/?img_index=1&igsh=xyz")).toEqual({ plataforma: "instagram", codigo: "DYxr1sKn0dh", url: "https://www.instagram.com/p/DYxr1sKn0dh/" });
     expect(lerLinkVideo("https://instagram.com/draclaudinelliaguilar/p/DGx1aB2cD3e/")?.codigo).toBe("DGx1aB2cD3e");
     expect(lerLinkVideo("https://www.instagram.com/reels/DGx1aB2cD3e")?.plataforma).toBe("instagram");
   });

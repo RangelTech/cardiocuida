@@ -27,7 +27,7 @@ export default function LayoutPainel() {
     { to: "/painel/documentos", nome: "Receitas e documentos", i: FileText },
     ...(clinico ? [{ to: "/painel/exames", nome: "Exames recebidos", i: FlaskConical, n: exames?.length }] : []),
     ...(clinico ? [{ to: "/painel/relatorios", nome: "Relatórios", i: BarChart3 }] : []),
-    { to: "/painel/videos", nome: "Vídeos do site", i: Clapperboard },
+    { to: "/painel/videos", nome: "Vídeos e posts", i: Clapperboard },
     ...(usuario?.papel === "medica" ? [{ to: "/painel/configuracoes", nome: "Configurações", i: Settings }] : []),
   ];
 

@@ -522,16 +522,16 @@ export function registrarEquipe(app: App, { db, armazem }: Deps) {
   });
 
   const VideoNovo = z.object({
-    url: z.string().trim().min(10, "Cole o link do vídeo").max(500),
+    url: z.string().trim().min(10, "Cole o link do Instagram ou do YouTube").max(500),
     titulo: z.string().trim().min(3, "Título muito curto").max(120),
     descricao: z.string().trim().max(400).nullable().optional(),
   });
   app.post("/api/e/videos", async (c) => {
     const b = await corpo(c, VideoNovo);
     const v = lerLinkVideo(b.url);
-    if (!v) throw new ErroApi(422, "link_video", "Esse link não é de um vídeo do Instagram ou do YouTube. Copie o link pelo botão Compartilhar do vídeo.");
+    if (!v) throw new ErroApi(422, "link_video", "Esse link não é de um reel, carrossel ou vídeo do Instagram, nem de um vídeo do YouTube. Copie o link pelos três pontinhos do post, em Copiar link.");
     const ja = await db.um<{ id: string }>(`SELECT id FROM video WHERE plataforma = $1 AND codigo = $2`, [v.plataforma, v.codigo]);
-    if (ja) throw new ErroApi(409, "video_repetido", "Esse vídeo já está no site.");
+    if (ja) throw new ErroApi(409, "video_repetido", "Esse conteúdo já está no site.");
     const id = uuid();
     await db.q(`INSERT INTO video (id, plataforma, codigo, url, titulo, descricao) VALUES ($1,$2,$3,$4,$5,$6)`, [id, v.plataforma, v.codigo, v.url, b.titulo, b.descricao || null]);
     await auditar(db, c, "publicou_video", "video", id, null);
