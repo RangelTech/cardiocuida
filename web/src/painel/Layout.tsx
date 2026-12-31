@@ -1,4 +1,4 @@
-import { BarChart3, Bell, CalendarDays, FileText, FlaskConical, HeartPulse, KeyRound, LayoutDashboard, LogOut, Menu, Settings, Users, X } from "lucide-react";
+import { BarChart3, Bell, CalendarDays, Clapperboard, FileText, FlaskConical, HeartPulse, KeyRound, LayoutDashboard, LogOut, Menu, Settings, Users, X } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { api, useBusca } from "../api";
@@ -27,6 +27,7 @@ export default function LayoutPainel() {
     { to: "/painel/documentos", nome: "Receitas e documentos", i: FileText },
     ...(clinico ? [{ to: "/painel/exames", nome: "Exames recebidos", i: FlaskConical, n: exames?.length }] : []),
     ...(clinico ? [{ to: "/painel/relatorios", nome: "Relatórios", i: BarChart3 }] : []),
+    { to: "/painel/videos", nome: "Vídeos do site", i: Clapperboard },
     ...(usuario?.papel === "medica" ? [{ to: "/painel/configuracoes", nome: "Configurações", i: Settings }] : []),
   ];
 

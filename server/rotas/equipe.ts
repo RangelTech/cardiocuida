@@ -11,6 +11,7 @@ import { detectarAssinatura } from "../pdf.ts";
 import { conferirSenha, hashSenha, loginCanonico, problemaSenha, sha256, token, uuid } from "../seguranca.ts";
 import type { App, Deps, Env } from "../app.ts";
 import { ErroApi, auditar, corpo, naoEncontrado, notificar } from "../app.ts";
+import { lerLinkVideo } from "../videos.ts";
 
 const DIA = /^\d{4}-\d{2}-\d{2}$/;
 const CONVITE_DIAS = 14;
@@ -512,6 +513,51 @@ export function registrarEquipe(app: App, { db, armazem }: Deps) {
     clinico(c);
     const cfg = await lerConfig(db);
     for (const p of await db.q<{ id: string }>(`SELECT id FROM paciente WHERE ativo`)) await avaliarAlertas(db, p.id, cfg.limiares);
+    return c.json({ ok: true });
+  });
+
+  // ---------- Vídeos do site (conteúdo público; qualquer perfil da equipe cadastra) ----------
+  app.get("/api/e/videos", async (c) => {
+    return c.json(await db.q(`SELECT id, plataforma, codigo, url, titulo, descricao, publicado, criado_em FROM video ORDER BY criado_em DESC`));
+  });
+
+  const VideoNovo = z.object({
+    url: z.string().trim().min(10, "Cole o link do vídeo").max(500),
+    titulo: z.string().trim().min(3, "Título muito curto").max(120),
+    descricao: z.string().trim().max(400).nullable().optional(),
+  });
+  app.post("/api/e/videos", async (c) => {
+    const b = await corpo(c, VideoNovo);
+    const v = lerLinkVideo(b.url);
+    if (!v) throw new ErroApi(422, "link_video", "Esse link não é de um vídeo do Instagram ou do YouTube. Copie o link pelo botão Compartilhar do vídeo.");
+    const ja = await db.um<{ id: string }>(`SELECT id FROM video WHERE plataforma = $1 AND codigo = $2`, [v.plataforma, v.codigo]);
+    if (ja) throw new ErroApi(409, "video_repetido", "Esse vídeo já está no site.");
+    const id = uuid();
+    await db.q(`INSERT INTO video (id, plataforma, codigo, url, titulo, descricao) VALUES ($1,$2,$3,$4,$5,$6)`, [id, v.plataforma, v.codigo, v.url, b.titulo, b.descricao || null]);
+    await auditar(db, c, "publicou_video", "video", id, null);
+    return c.json({ id });
+  });
+
+  const VideoEdicao = z.object({
+    titulo: z.string().trim().min(3, "Título muito curto").max(120).optional(),
+    descricao: z.string().trim().max(400).nullable().optional(),
+    publicado: z.boolean().optional(),
+  });
+  app.patch("/api/e/videos/:id", async (c) => {
+    const b = await corpo(c, VideoEdicao);
+    const r = await db.q(
+      `UPDATE video SET titulo = COALESCE($2, titulo), descricao = CASE WHEN $3::boolean THEN $4 ELSE descricao END, publicado = COALESCE($5, publicado) WHERE id = $1 RETURNING id`,
+      [c.req.param("id"), b.titulo ?? null, b.descricao !== undefined, b.descricao || null, b.publicado ?? null],
+    );
+    if (!r.length) throw naoEncontrado("Vídeo");
+    await auditar(db, c, "editou_video", "video", c.req.param("id"), null);
+    return c.json({ ok: true });
+  });
+
+  app.delete("/api/e/videos/:id", async (c) => {
+    const r = await db.q(`DELETE FROM video WHERE id = $1 RETURNING id`, [c.req.param("id")]);
+    if (!r.length) throw naoEncontrado("Vídeo");
+    await auditar(db, c, "removeu_video", "video", c.req.param("id"), null);
     return c.json({ ok: true });
   });
 }

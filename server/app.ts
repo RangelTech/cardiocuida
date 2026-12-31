@@ -134,6 +134,12 @@ export function criarApp(d: Deps): App {
     return c.json({ ...pub, demo: process.env.CARDIO_DEMO !== "0" });
   });
 
+  // Vídeos do site (Instagram/YouTube), mais novos primeiro.
+  app.get("/api/publico/videos", async (c) => {
+    const limite = Math.min(Math.max(Number(c.req.query("limite")) || 60, 1), 60);
+    return c.json(await db.q(`SELECT id, plataforma, codigo, url, titulo, descricao FROM video WHERE publicado ORDER BY criado_em DESC LIMIT $1`, [limite]));
+  });
+
   app.post("/api/entrar", async (c) => {
     const b = await corpo(c, z.object({ login: z.string().trim().min(3).max(200), senha: z.string().min(1).max(200) }));
     limitar(`login:${ipDe(c)}`, 20, 10 * 60e3);

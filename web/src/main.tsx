@@ -6,9 +6,11 @@ import { ProvedorSessao, Protegido } from "./sessao";
 import { Carregando, ProvedorToast } from "./ui";
 import { prepararNativo } from "./nativo";
 import Home from "./site/Home";
+import Videos from "./site/videos";
 
 const OApp = lazy(() => import("./site/OApp"));
 const Legal = lazy(() => import("./site/Legal"));
+const VideosPainel = lazy(() => import("./painel/Videos"));
 const Entrar = lazy(() => import("./acesso/Entrar"));
 const Convite = lazy(() => import("./acesso/Convite"));
 const Esqueci = lazy(() => import("./acesso/Esqueci"));
@@ -66,6 +68,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/o-app" element={<OApp />} />
+        <Route path="/videos" element={<Videos />} />
         <Route path="/privacidade" element={<Legal pagina="privacidade" />} />
         <Route path="/termos" element={<Legal pagina="termos" />} />
         <Route path="/excluir-conta" element={<Legal pagina="excluir" />} />
@@ -96,6 +99,7 @@ function App() {
           <Route path="exames" element={<ExamesRecebidos />} />
           <Route path="agenda" element={<Agenda />} />
           <Route path="relatorios" element={<Relatorios />} />
+          <Route path="videos" element={<VideosPainel />} />
           <Route path="configuracoes" element={<Configuracoes />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

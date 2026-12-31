@@ -218,6 +218,21 @@ CREATE TABLE IF NOT EXISTS exclusao (
   retido text NOT NULL
 );
 `,
+  // 31/12/2026: vídeos do site (Instagram e YouTube), cadastrados pela equipe no painel.
+  `
+CREATE TABLE IF NOT EXISTS video (
+  id uuid PRIMARY KEY,
+  plataforma text NOT NULL CHECK (plataforma IN ('instagram','youtube')),
+  codigo text NOT NULL,
+  url text NOT NULL,
+  titulo text NOT NULL,
+  descricao text,
+  publicado boolean NOT NULL DEFAULT true,
+  criado_em timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (plataforma, codigo)
+);
+CREATE INDEX IF NOT EXISTS video_pub ON video (publicado, criado_em DESC);
+`,
 ];
 
 export async function migrar(db: Db): Promise<void> {

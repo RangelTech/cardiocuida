@@ -27,6 +27,7 @@ const LINKS = [
   { href: "/#planos", nome: "Planos" },
   { href: "/#app", nome: "O app" },
   { href: "/#depoimentos", nome: "Depoimentos" },
+  { href: "/videos", nome: "Vídeos" },
   { href: "/#duvidas", nome: "Dúvidas" },
 ];
 
@@ -92,6 +93,7 @@ export function Rodape() {
             <li><a className="hover:text-white" href={CONSULTORIO.mapa} target="_blank" rel="noreferrer">Como chegar (mapa)</a></li>
             <li><a className="hover:text-white" href={linkWhats()} target="_blank" rel="noreferrer">WhatsApp</a></li>
             <li><a className="hover:text-white" href="https://instagram.com/draclaudinelliaguilar" target="_blank" rel="noreferrer">Instagram</a></li>
+            <li><Link className="hover:text-white" to="/videos">Vídeos da Dra.</Link></li>
             <li><Link className="hover:text-white" to="/#planos">Planos de acompanhamento</Link></li>
             <li><Link className="hover:text-white" to="/o-app">App CardioCuida</Link></li>
           </ul>
