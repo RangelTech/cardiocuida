@@ -7,12 +7,12 @@ import { CONSULTORIO, RODAPE, linkWhats } from "./conteudo";
 
 export function Marca({ claro = false, compacto = false }: { claro?: boolean; compacto?: boolean }) {
   return (
-    <Link to="/" className="flex items-center gap-3" aria-label="Dra. Claudinelli Aguilar, início">
+    <Link to="/" className="flex shrink-0 items-center gap-3" aria-label="Dra. Claudinelli Aguilar, início">
       <span className={cx("grid size-10 shrink-0 place-items-center rounded-xl", claro ? "bg-white/15 text-white" : "bg-vinho-600 text-creme")}>
         <HeartPulse className="size-5" strokeWidth={2.2} />
       </span>
       {!compacto && (
-        <span className="leading-tight">
+        <span className="whitespace-nowrap leading-tight">
           <span className={cx("titulo-serif block text-[17px] font-semibold", claro ? "text-white" : "text-vinho-800")}>Dra. Claudinelli Aguilar</span>
           <span className={cx("block text-[11px] font-medium uppercase tracking-[0.14em]", claro ? "text-white/70" : "text-suave")}>Cardiologia · Nutrologia</span>
         </span>
@@ -21,13 +21,16 @@ export function Marca({ claro = false, compacto = false }: { claro?: boolean; co
   );
 }
 
-const LINKS = [
+export const BLOG = "https://blog.claudinelliaguilar.com.br";
+
+const LINKS: { href: string; nome: string; externo?: boolean }[] = [
   { href: "/#sobre", nome: "Sobre" },
   { href: "/#metodo", nome: "Metodologia" },
   { href: "/#planos", nome: "Planos" },
   { href: "/#app", nome: "O app" },
   { href: "/#depoimentos", nome: "Depoimentos" },
   { href: "/videos", nome: "Vídeos" },
+  { href: BLOG, nome: "Blog", externo: true },
   { href: "/#duvidas", nome: "Dúvidas" },
 ];
 
@@ -45,29 +48,33 @@ export function Cabecalho() {
     <header className={cx("fixed inset-x-0 top-0 z-40 transition-all duration-300", rolou || menu ? "border-b border-linha/70 bg-creme/85 py-3 backdrop-blur-xl" : "py-5")}>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
         <Marca />
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Seções">
+        <nav className="hidden items-center gap-0.5 xl:flex 2xl:gap-1" aria-label="Seções">
           {LINKS.map((l) => (
-            <Link key={l.href} to={l.href} className="rounded-full px-3.5 py-2 text-[15px] font-medium text-tinta/80 transition hover:bg-vinho-50 hover:text-vinho-700">{l.nome}</Link>
+            l.externo
+              ? <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="whitespace-nowrap rounded-full px-2.5 py-2 text-[15px] font-medium text-tinta/80 transition hover:bg-vinho-50 hover:text-vinho-700 2xl:px-3.5">{l.nome}</a>
+              : <Link key={l.href} to={l.href} className="whitespace-nowrap rounded-full px-2.5 py-2 text-[15px] font-medium text-tinta/80 transition hover:bg-vinho-50 hover:text-vinho-700 2xl:px-3.5">{l.nome}</Link>
           ))}
         </nav>
         <div className="hidden items-center gap-2 sm:flex">
-          <Link to="/o-app" className="inline-flex h-10 items-center gap-2 rounded-full px-4 text-[15px] font-semibold text-vinho-700 transition hover:bg-vinho-50">
+          <Link to="/o-app" className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[15px] font-semibold text-vinho-700 transition hover:bg-vinho-50 xl:hidden 2xl:inline-flex">
             <Smartphone className="size-4" />Baixar o app
           </Link>
           <Link to={usuario ? destinoDe(usuario) : "/entrar"} className="inline-flex h-10 items-center rounded-full bg-vinho-600 px-5 text-[15px] font-semibold text-white shadow-[0_2px_8px_-2px_rgb(119_9_51/0.45)] transition hover:bg-vinho-700">
             {usuario ? "Minha área" : "Entrar"}
           </Link>
         </div>
-        <button className="grid size-11 place-items-center rounded-full text-vinho-800 hover:bg-vinho-50 sm:hidden" onClick={() => setMenu((m) => !m)} aria-label={menu ? "Fechar menu" : "Abrir menu"} aria-expanded={menu}>
+        <button className="grid size-11 place-items-center rounded-full text-vinho-800 hover:bg-vinho-50 xl:hidden" onClick={() => setMenu((m) => !m)} aria-label={menu ? "Fechar menu" : "Abrir menu"} aria-expanded={menu}>
           {menu ? <X className="size-6" /> : <Menu className="size-6" />}
         </button>
       </div>
       {menu && (
-        <div className="animate-subir border-t border-linha/70 px-5 pb-6 pt-3 sm:hidden">
+        <div className="animate-subir border-t border-linha/70 px-5 pb-6 pt-3 xl:hidden">
           <nav className="flex flex-col" aria-label="Seções">
-            {LINKS.map((l) => <Link key={l.href} to={l.href} onClick={() => setMenu(false)} className="border-b border-linha/60 py-3.5 text-lg font-medium">{l.nome}</Link>)}
+            {LINKS.map((l) => l.externo
+              ? <a key={l.href} href={l.href} target="_blank" rel="noreferrer" onClick={() => setMenu(false)} className="border-b border-linha/60 py-3.5 text-lg font-medium">{l.nome}</a>
+              : <Link key={l.href} to={l.href} onClick={() => setMenu(false)} className="border-b border-linha/60 py-3.5 text-lg font-medium">{l.nome}</Link>)}
           </nav>
-          <div className="mt-5 grid grid-cols-2 gap-3">
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:hidden">
             <Link to="/o-app" className="flex h-12 items-center justify-center gap-2 rounded-full border border-linha bg-papel font-semibold text-vinho-700"><Smartphone className="size-4" />Baixar o app</Link>
             <Link to={usuario ? destinoDe(usuario) : "/entrar"} className="flex h-12 items-center justify-center rounded-full bg-vinho-600 font-semibold text-white">{usuario ? "Minha área" : "Entrar"}</Link>
           </div>
@@ -94,6 +101,7 @@ export function Rodape() {
             <li><a className="hover:text-white" href={linkWhats()} target="_blank" rel="noreferrer">WhatsApp</a></li>
             <li><a className="hover:text-white" href="https://instagram.com/draclaudinelliaguilar" target="_blank" rel="noreferrer">Instagram</a></li>
             <li><Link className="hover:text-white" to="/videos">Vídeos da Dra.</Link></li>
+            <li><a className="hover:text-white" href={BLOG} target="_blank" rel="noreferrer">Blog com artigos</a></li>
             <li><Link className="hover:text-white" to="/#planos">Planos de acompanhamento</Link></li>
             <li><Link className="hover:text-white" to="/o-app">App CardioCuida</Link></li>
           </ul>

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useBusca } from "../api";
 import { IconeInstagram, cx } from "../ui";
-import { BotaoWhats, Cabecalho, Rodape } from "./partes";
+import { BLOG, BotaoWhats, Cabecalho, Rodape } from "./partes";
 
 export interface VideoSite { id: string; plataforma: "instagram" | "youtube"; codigo: string; url: string; titulo: string; descricao: string | null }
 
@@ -91,9 +91,14 @@ export default function Videos() {
             <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-magenta"><i className="h-px w-6 bg-magenta" />Conteúdos</span>
             <h1 className="titulo-serif mt-4 text-[38px] font-semibold leading-[1.1] text-vinho-800 sm:text-[52px]">Vídeos da Dra. Claudinelli</h1>
             <p className="mt-4 text-lg leading-relaxed text-suave">Orientações sobre saúde do coração, emagrecimento com segurança e a fase do climatério e da menopausa.</p>
-            <a href={INSTAGRAM} target="_blank" rel="noreferrer" className="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-vinho-600 px-6 font-semibold text-white transition hover:bg-vinho-700">
-              <IconeInstagram className="size-5" />Seguir no Instagram
-            </a>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a href={INSTAGRAM} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center gap-2 rounded-full bg-vinho-600 px-6 font-semibold text-white transition hover:bg-vinho-700">
+                <IconeInstagram className="size-5" />Seguir no Instagram
+              </a>
+              <a href={BLOG} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center gap-2 rounded-full border border-linha bg-white px-6 font-semibold text-vinho-700 transition hover:border-vinho-200 hover:bg-vinho-50">
+                Ler os artigos do blog
+              </a>
+            </div>
           </div>
           {erro ? <p className="mt-14 text-suave">Não foi possível carregar os vídeos agora. Tente de novo em instantes.</p>
             : !dados ? <div className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((k) => <div key={k} className="h-[660px] animate-pulse rounded-2xl bg-creme-escuro/60" />)}</div>
